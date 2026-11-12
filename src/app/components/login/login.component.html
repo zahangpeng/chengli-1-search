@@ -1,95 +1,90 @@
 <div class="login-page">
-  <div class="login-backdrop" aria-hidden="true"></div>
-  <div class="login-scrim" aria-hidden="true"></div>
+  <aside class="login-hero">
+    <div class="login-hero__bg" aria-hidden="true"></div>
+    <div class="login-hero__scrim" aria-hidden="true"></div>
 
-  <div class="login-panel">
-    <section class="login-card">
-      <header class="login-brand">
-        <img
-          class="login-logo"
-          src="/assets/branding/chengli-1-logo-v1.png"
-          alt="成理一号"
+    <div class="login-hero__content">
+      <img
+        class="login-hero__logo"
+        src="/assets/branding/chengli-1-logo-v1.png"
+        alt="成理一号"
+      />
+      <h1 class="login-hero__title">成理一号卫星数据平台</h1>
+      <p class="login-hero__en">CHENGLI-1 SATELLITE DATA</p>
+
+      <div class="login-hero__note">
+        <span class="login-hero__bar"></span>
+        <p>面向科研的卫星数据服务</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="login-main">
+    <form class="login-form" (ngSubmit)="onSubmit()">
+      <h2 class="login-title">账号登录</h2>
+      <span class="login-underline" aria-hidden="true"></span>
+
+      <div class="login-input">
+        <mat-icon>person_outline</mat-icon>
+        <input
+          id="login-email"
+          name="email"
+          type="text"
+          autocomplete="username"
+          placeholder="邮箱或用户名"
+          [(ngModel)]="email"
+          (input)="error.set('')"
         />
-        <div class="login-brand-copy">
-          <h1>成理一号</h1>
-          <p>Chengli-1 Satellite Data Platform</p>
-        </div>
-        <span class="login-badge">数据平台</span>
-      </header>
+      </div>
 
-      <form class="login-form" (ngSubmit)="onSubmit()">
-        <h2 class="login-heading">登录</h2>
-        <p class="login-desc">请使用平台分配的账号进入卫星数据检索系统</p>
-
-        <div class="login-field">
-          <label class="login-field-label" for="login-email">账号</label>
-          <div class="login-input">
-            <mat-icon>alternate_email</mat-icon>
-            <input
-              id="login-email"
-              name="email"
-              type="email"
-              autocomplete="username"
-              placeholder="请输入账号"
-              [(ngModel)]="email"
-              (input)="error.set('')"
-            />
-          </div>
-        </div>
-
-        <div class="login-field">
-          <label class="login-field-label" for="login-password">密码</label>
-          <div class="login-input">
-            <mat-icon>lock_outline</mat-icon>
-            <input
-              id="login-password"
-              name="password"
-              [type]="showPassword ? 'text' : 'password'"
-              autocomplete="current-password"
-              placeholder="请输入密码"
-              [(ngModel)]="password"
-              (input)="error.set('')"
-            />
-            <button
-              type="button"
-              class="login-eye"
-              [attr.aria-label]="showPassword ? '隐藏密码' : '显示密码'"
-              (click)="togglePassword()"
-            >
-              <mat-icon>{{
-                showPassword ? 'visibility_off' : 'visibility'
-              }}</mat-icon>
-            </button>
-          </div>
-        </div>
-
-        @if (error()) {
-          <p class="login-error" role="alert">{{ error() }}</p>
-        }
-
-        @if (info()) {
-          <p class="login-info" role="status">{{ info() }}</p>
-        }
-
-        <button type="submit" class="login-submit" [disabled]="submitting()">
-          <span>{{ submitting() ? '登录中…' : '登录' }}</span>
-          @if (!submitting()) {
-            <mat-icon>arrow_forward</mat-icon>
-          }
+      <div class="login-input">
+        <mat-icon>lock_outline</mat-icon>
+        <input
+          id="login-password"
+          name="password"
+          [type]="showPassword ? 'text' : 'password'"
+          autocomplete="current-password"
+          placeholder="密码"
+          [(ngModel)]="password"
+          (input)="error.set('')"
+        />
+        <button
+          type="button"
+          class="login-eye"
+          [attr.aria-label]="showPassword ? '隐藏密码' : '显示密码'"
+          (click)="togglePassword()"
+        >
+          <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
+      </div>
 
-        <div class="login-links">
-          <button type="button" class="login-link" (click)="onResetPassword()">
-            找回密码
-          </button>
-          <span class="login-divider">·</span>
-          <button type="button" class="login-link" (click)="onApplyAccount()">
-            申请账号
-          </button>
-        </div>
-      </form>
-    </section>
+      <div class="login-row">
+        <label class="login-remember">
+          <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe" />
+          <span>保持登录</span>
+        </label>
+        <button type="button" class="login-link" (click)="onResetPassword()">
+          忘记密码？
+        </button>
+      </div>
 
-    <p class="login-note">成都理工大学 · 成理一号卫星数据平台</p>
-  </div>
+      @if (error()) {
+        <p class="login-error" role="alert">{{ error() }}</p>
+      }
+
+      @if (info()) {
+        <p class="login-info" role="status">{{ info() }}</p>
+      }
+
+      <button type="submit" class="login-submit" [disabled]="submitting()">
+        {{ submitting() ? '登录中…' : '登录' }}
+      </button>
+
+      <button type="button" class="login-apply" (click)="openApplyAccount()">
+        申请账号
+      </button>
+
+      <p class="login-note">平台账号由管理员审核开通。</p>
+    </form>
+  </main>
 </div>

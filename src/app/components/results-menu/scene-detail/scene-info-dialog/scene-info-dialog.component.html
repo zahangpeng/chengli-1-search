@@ -1,0 +1,115 @@
+<div class="sid">
+  <header class="sid-head">
+    <div class="sid-head-title">
+      <span class="sid-title">影像详情</span>
+      <span class="sid-title-divider"></span>
+      <span class="sid-scene-name" [title]="scene?.name">{{ scene?.name }}</span>
+    </div>
+
+    <div class="sid-head-actions">
+      <button type="button" class="sid-icon-btn" (click)="onFavorite()">
+        <mat-icon>{{ favorited ? 'star' : 'star_border' }}</mat-icon>
+        <span>{{ favorited ? '已收藏' : '收藏' }}</span>
+      </button>
+      <button
+        type="button"
+        class="sid-icon-btn"
+        (click)="onDownloadMetadata()"
+      >
+        <mat-icon>download</mat-icon>
+        <span>下载元数据</span>
+      </button>
+      <button type="button" class="sid-close" (click)="close()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <div class="sid-tabs">
+    <button
+      type="button"
+      class="sid-tab"
+      [class.active]="tab === 'preview'"
+      (click)="onTabChange('preview')"
+    >
+      预览
+    </button>
+    <button
+      type="button"
+      class="sid-tab"
+      [class.active]="tab === 'coverage'"
+      (click)="onTabChange('coverage')"
+    >
+      覆盖范围
+    </button>
+  </div>
+
+  <div class="sid-body">
+    <div class="sid-preview">
+      @if (tab === 'preview') {
+        <img
+          [src]="preview"
+          onerror="this.src='assets/no-browse.png'"
+          alt="影像预览"
+        />
+        <div class="sid-scale">
+          <span>0</span>
+          <span>5</span>
+          <span>10</span>
+          <span>20 km</span>
+        </div>
+      } @else {
+        <div class="sid-coverage">
+          <mat-icon>public</mat-icon>
+          <pre>{{
+            scene?.metadata?.polygon || '暂无覆盖范围信息'
+          }}</pre>
+        </div>
+      }
+    </div>
+
+    <aside class="sid-meta">
+      <div class="sid-meta-title">影像元数据</div>
+      <div class="sid-row">
+        <span class="sid-label">影像编号</span>
+        <span class="sid-value">{{ scene?.name }}</span>
+      </div>
+      <div class="sid-row">
+        <span class="sid-label">成像时间</span>
+        <span class="sid-value">{{ scene?.metadata?.date | fullDate }}</span>
+      </div>
+      <div class="sid-row">
+        <span class="sid-label">产品级别</span>
+        <span class="sid-value">{{ scene?.metadata?.productType }}</span>
+      </div>
+      <div class="sid-row">
+        <span class="sid-label">轨道方向</span>
+        <span class="sid-value">{{ flightDirectionLabel }}</span>
+      </div>
+      <div class="sid-row">
+        <span class="sid-label">文件大小</span>
+        <span class="sid-value">{{
+          scene?.bytes | readableSizeFromBytes
+        }}</span>
+      </div>
+      <div class="sid-row">
+        <span class="sid-label">极化方式</span>
+        <span class="sid-value">{{
+          scene?.metadata?.polarization || '以产品元数据为准'
+        }}</span>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="sid-foot">
+    <button type="button" class="sid-btn" (click)="close()">取消</button>
+    <button
+      type="button"
+      class="sid-btn sid-btn--primary"
+      (click)="onAddToQueue()"
+    >
+      <mat-icon>download</mat-icon>
+      加入下载队列
+    </button>
+  </footer>
+</div>

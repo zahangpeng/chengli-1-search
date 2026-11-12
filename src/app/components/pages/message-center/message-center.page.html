@@ -1,0 +1,102 @@
+<div class="ck-page msg-page">
+  <div class="ck-page-head msg-head">
+    <mat-icon class="head-icon">mail_outline</mat-icon>
+    <h1 class="ck-page-title">消息中心</h1>
+  </div>
+
+  <div class="msg-tabs">
+    @for (tab of tabs(); track tab.key) {
+      <button
+        type="button"
+        class="msg-tab"
+        [class.active]="filter() === tab.key"
+        (click)="setFilter(tab.key)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  <div class="msg-body">
+    <section class="msg-list-card">
+      <div class="msg-list">
+        @for (msg of visibleMessages(); track msg.id) {
+          <button
+            type="button"
+            class="msg-item"
+            [class.active]="selected()?.id === msg.id"
+            (click)="select(msg.id)"
+          >
+            <span class="msg-icon">
+              <mat-icon>{{ msg.icon }}</mat-icon>
+            </span>
+            <span class="msg-main">
+              <span class="msg-top">
+                <span class="msg-title-wrap">
+                  @if (!msg.read) {
+                    <span class="msg-dot"></span>
+                  }
+                  <span class="msg-title">{{ msg.title }}</span>
+                </span>
+                <span class="msg-time">{{ msg.time }}</span>
+              </span>
+              <span class="msg-summary">{{ msg.summary }}</span>
+            </span>
+          </button>
+        } @empty {
+          <div class="ck-empty">暂无消息</div>
+        }
+      </div>
+    </section>
+
+    <section class="msg-detail-card">
+      @if (selected(); as msg) {
+        <div class="detail-head">
+          <span class="detail-icon">
+            <mat-icon>{{ msg.icon }}</mat-icon>
+          </span>
+          <div class="detail-head-main">
+            <h2 class="detail-title">{{ msg.title }}</h2>
+            <div class="detail-meta">
+              <span class="detail-chip">{{ msg.category }}</span>
+              <span class="detail-time">{{ msg.time }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-divider"></div>
+
+        <p class="detail-salutation">尊敬的用户：</p>
+        <div class="detail-text">
+          @for (line of msg.content; track line) {
+            <p>{{ line }}</p>
+          }
+        </div>
+
+        <div class="detail-facts">
+          @for (fact of msg.facts; track fact.label) {
+            <div class="detail-fact">
+              <span class="fact-label">{{ fact.label }}</span>
+              <span class="fact-value">{{ fact.value }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="detail-actions">
+          <button type="button" class="ck-btn ck-btn--primary" (click)="onPrimary()">
+            @if (msg.category === '数据更新') {
+              <mat-icon>image</mat-icon>
+            }
+            {{ primaryAction() }}
+          </button>
+          <button type="button" class="ck-btn">
+            <mat-icon>search</mat-icon>
+            前往检索
+          </button>
+        </div>
+      } @else {
+        <div class="ck-empty">暂无消息</div>
+      }
+    </section>
+  </div>
+</div>

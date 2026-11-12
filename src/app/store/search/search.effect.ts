@@ -434,6 +434,10 @@ export class SearchEffects {
   public showResultsMenuOnSearchResponse = createEffect(() =>
     this.actions$.pipe(
       ofType<SearchResponse>(SearchActionType.SEARCH_RESPONSE),
+      withLatestFrom(this.store$.select(searchStore.getSearchType)),
+      filter(
+        ([, searchType]) => searchType !== models.SearchType.DATASET,
+      ),
       map((_) => new uiStore.OpenResultsMenu()),
     ),
   );

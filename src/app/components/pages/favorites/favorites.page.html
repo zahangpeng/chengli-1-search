@@ -1,0 +1,408 @@
+<div class="ck-page">
+  <div class="fav-layout">
+    <aside class="ck-card fav-nav">
+      <div class="nav-caption">我的订阅</div>
+
+      <button
+        class="nav-item"
+        type="button"
+        [class.is-active]="activeTab() === 'favorites'"
+        (click)="selectTab('favorites')"
+      >
+        <mat-icon>star</mat-icon>
+        <span>我的收藏</span>
+      </button>
+      <button
+        class="nav-item"
+        type="button"
+        [class.is-active]="activeTab() === 'history'"
+        (click)="selectTab('history')"
+      >
+        <mat-icon>schedule</mat-icon>
+        <span>搜索历史</span>
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <div class="nav-group-head">
+        <span>收藏分组</span>
+        <button class="nav-add" type="button" aria-label="新建分组" (click)="createGroup()">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+
+      @for (group of groups(); track group.name) {
+        <button
+          class="nav-group"
+          type="button"
+          [class.is-active]="selectedGroup() === group.name"
+          (click)="selectGroup(group.name)"
+        >
+          <mat-icon>folder</mat-icon>
+          <span class="nav-group-name">{{ group.name }}</span>
+          <span class="nav-group-count">{{ group.count }}</span>
+        </button>
+      }
+    </aside>
+
+    <div class="fav-main">
+      @if (activeTab() === 'favorites') {
+        <div class="fav-head">
+          <div class="fav-head-left">
+            <mat-icon class="head-star">star</mat-icon>
+            <h1 class="fav-title">我的收藏</h1>
+            <span class="fav-sub">共 {{ favorites().length }} 条数据</span>
+          </div>
+        </div>
+
+        <div class="fav-toolbar">
+          <div class="tool-row">
+            <input
+              class="ck-input fav-search"
+              type="text"
+              placeholder="在我的收藏中搜索（支持影像ID、研究区、产品级别）"
+              [value]="searchText()"
+              (input)="onSearch($event)"
+            />
+            <button class="ck-btn ck-btn--primary" type="button" (click)="createGroup()">新建分组</button>
+            <button class="ck-btn" type="button" (click)="batchDownload()">
+              <mat-icon class="btn-icon">download</mat-icon>
+              批量下载
+            </button>
+            <button class="ck-btn" type="button" (click)="moveGroup()">
+              <mat-icon class="btn-icon">folder</mat-icon>
+              移动分组
+            </button>
+          </div>
+
+          <div class="tool-row tool-row--sub">
+            <div class="select-all">
+              <input
+                type="checkbox"
+                [checked]="allSelected()"
+                (change)="toggleAll($any($event.target).checked)"
+              />
+              <span>全选</span>
+              <span class="sep">|</span>
+              <span class="selected-text">已选择 {{ selectedIds().size }} 项</span>
+            </div>
+
+            <div class="tool-right">
+              <select class="sort-select" [value]="sortKey()" (change)="onSortChange($event)">
+                <option value="date">按收藏时间排序</option>
+                <option value="name">按名称排序</option>
+              </select>
+              <button
+                class="view-btn"
+                type="button"
+                aria-label="网格视图"
+                [class.is-active]="viewMode() === 'grid'"
+                (click)="setView('grid')"
+              >
+                <mat-icon>grid_view</mat-icon>
+              </button>
+              <button
+                class="view-btn"
+                type="button"
+                aria-label="列表视图"
+                [class.is-active]="viewMode() === 'list'"
+                (click)="setView('list')"
+              >
+                <mat-icon>view_list</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        @if (visibleFavorites().length === 0) {
+          <div class="ck-card ck-empty">未找到匹配的收藏数据</div>
+        } @else if (viewMode() === 'grid') {
+          <div class="fav-grid">
+            @for (fav of visibleFavorites(); track fav.id) {
+              <article class="ck-card fav-card" [class.is-picked]="isSelected(fav.id)">
+                <div class="fav-thumb">
+                  <input
+                    class="thumb-check"
+                    type="checkbox"
+                    aria-label="选择影像"
+                    [checked]="isSelected(fav.id)"
+                    (change)="toggleSelect(fav.id)"
+                  />
+                  <mat-icon class="thumb-star">star</mat-icon>
+                </div>
+
+                <div class="fav-body">
+                  <h3 class="fav-name">{{ fav.name }}</h3>
+                  <div class="fav-meta">
+                    <mat-icon>calendar_today</mat-icon>
+                    <span>{{ fav.date }}</span>
+                    <span class="meta-sep">|</span>
+                    <span>{{ fav.level }}</span>
+                  </div>
+                  <div class="fav-meta">
+                    <mat-icon>satellite_alt</mat-icon>
+                    <span>{{ fav.product }}</span>
+                  </div>
+                </div>
+
+                <div class="fav-actions">
+                  <button class="fav-action" type="button" (click)="locate(fav)">定位</button>
+                  <button class="fav-action" type="button" (click)="detail(fav)">详情</button>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="ck-card fav-list">
+            @for (fav of visibleFavorites(); track fav.id) {
+              <div class="fav-row" [class.is-picked]="isSelected(fav.id)">
+                <div class="fav-thumb fav-thumb--row">
+                  <input
+                    class="thumb-check"
+                    type="checkbox"
+                    aria-label="选择影像"
+                    [checked]="isSelected(fav.id)"
+                    (change)="toggleSelect(fav.id)"
+                  />
+                </div>
+
+                <div class="fav-row-main">
+                  <h3 class="fav-name">{{ fav.name }}</h3>
+                  <div class="fav-meta">
+                    <mat-icon>calendar_today</mat-icon>
+                    <span>{{ fav.date }}</span>
+                    <span class="meta-sep">|</span>
+                    <span>{{ fav.level }}</span>
+                    <span class="meta-sep">|</span>
+                    <mat-icon>satellite_alt</mat-icon>
+                    <span>{{ fav.product }}</span>
+                  </div>
+                </div>
+
+                <div class="fav-actions fav-actions--row">
+                  <button class="fav-action" type="button" (click)="locate(fav)">定位</button>
+                  <button class="fav-action" type="button" (click)="detail(fav)">详情</button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <div class="hist-head">
+          <div class="fav-head-left">
+            <mat-icon class="head-clock">schedule</mat-icon>
+            <h1 class="fav-title">搜索历史</h1>
+            <span class="fav-sub">共 {{ history().length }} 条检索记录</span>
+          </div>
+          <button class="ck-btn" type="button" (click)="clearHistory()">
+            <mat-icon class="btn-icon">delete_outline</mat-icon>
+            清空历史
+          </button>
+        </div>
+
+        @if (!noticeDismissed()) {
+          <div class="hist-notice">
+            <mat-icon class="notice-icon">info</mat-icon>
+            <span class="notice-text">保存为订阅后，可定期接收符合条件的新数据提醒。</span>
+            <button class="notice-close" type="button" aria-label="关闭提示" (click)="dismissNotice()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+
+        <div class="hist-layout">
+          <div class="ck-card hist-card">
+            @if (history().length === 0) {
+              <div class="ck-empty">暂无搜索历史</div>
+            } @else {
+              <table class="ck-table hist-table">
+                <thead>
+                  <tr>
+                    <th class="cell-check">
+                      <input
+                        type="checkbox"
+                        aria-label="全选检索记录"
+                        [checked]="allHistoryChecked()"
+                        (change)="toggleAllHistory($any($event.target).checked)"
+                      />
+                    </th>
+                    <th>AOI（检索范围）</th>
+                    <th>研究区域</th>
+                    <th class="col-date">日期范围</th>
+                    <th>产品级别</th>
+                    <th>检索时间</th>
+                    <th>结果数量</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+
+                @for (group of groupedHistory(); track group.key) {
+                  <tbody class="hist-group">
+                    <tr class="group-row" (click)="toggleGroup(group.key)">
+                      <td colspan="8">
+                        <mat-icon>{{ isCollapsed(group.key) ? 'chevron_right' : 'expand_more' }}</mat-icon>
+                        <span class="group-label">{{ group.label }}</span>
+                        <span class="group-count">（{{ group.items.length }}）</span>
+                      </td>
+                    </tr>
+
+                    @if (!isCollapsed(group.key)) {
+                      @for (item of group.items; track item.id) {
+                        <tr
+                          class="hist-row"
+                          [class.is-active]="selectedHistoryId() === item.id"
+                          (click)="selectHistory(item.id)"
+                        >
+                          <td class="cell-check">
+                            <input
+                              type="checkbox"
+                              aria-label="选择检索记录"
+                              [checked]="historyChecked().has(item.id)"
+                              (click)="$event.stopPropagation()"
+                              (change)="toggleHistoryCheck(item.id)"
+                            />
+                          </td>
+                          <td>
+                            <div class="aoi-thumb">
+                              <svg viewBox="0 0 56 36" aria-hidden="true">
+                                <polygon [attr.points]="item.boundary"></polygon>
+                                <circle cx="27" cy="18" r="2.4"></circle>
+                              </svg>
+                            </div>
+                          </td>
+                          <td><span class="region-name">{{ item.region }}</span></td>
+                          <td class="col-date">
+                            <div class="date-range">
+                              <span>{{ item.dateStart }}</span>
+                              <span class="range-sep">～</span>
+                              <span>{{ item.dateEnd }}</span>
+                            </div>
+                          </td>
+                          <td><span class="ck-chip level-chip">{{ item.level }}</span></td>
+                          <td>
+                            <div class="search-time">
+                              <span>{{ item.searchDate }}</span>
+                              <span>{{ item.searchTime }}</span>
+                            </div>
+                          </td>
+                          <td><span class="result-count">{{ item.results }} 景</span></td>
+                          <td>
+                            <div class="row-actions">
+                              <button type="button" (click)="$event.stopPropagation(); reSearch(item)">
+                                重新检索
+                              </button>
+                              <button
+                                type="button"
+                                (click)="$event.stopPropagation(); saveSubscription(item)"
+                              >
+                                保存为订阅
+                              </button>
+                              <button
+                                class="row-delete"
+                                type="button"
+                                (click)="$event.stopPropagation(); removeHistory(item.id)"
+                              >
+                                删除
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                }
+              </table>
+            }
+          </div>
+
+          <aside class="ck-card hist-preview">
+            @if (selectedHistory(); as record) {
+              <h3 class="preview-title">检索范围预览（最近一次）</h3>
+
+              <div class="preview-map">
+                <svg
+                  class="preview-svg"
+                  viewBox="0 0 56 36"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <polygon [attr.points]="record.boundary"></polygon>
+                  <circle class="preview-dot" cx="27" cy="18" r="1.5"></circle>
+                </svg>
+                <div class="north-mark">
+                  <mat-icon>navigation</mat-icon>
+                  <span>N</span>
+                </div>
+                <div class="scale-mark">
+                  <span class="scale-bar"></span>
+                  <span class="scale-text">0 10 20 50 km</span>
+                </div>
+              </div>
+
+              <div class="preview-divider"></div>
+              <div class="preview-sub">最近一次检索条件</div>
+
+              <ul class="preview-conds">
+                <li>
+                  <mat-icon>place</mat-icon>
+                  <div>
+                    <span class="cond-label">研究区域</span>
+                    <span class="cond-value">{{ record.region }}</span>
+                  </div>
+                </li>
+                <li>
+                  <mat-icon>date_range</mat-icon>
+                  <div>
+                    <span class="cond-label">日期范围</span>
+                    <span class="cond-value">{{ record.dateStart }}～{{ record.dateEnd }}</span>
+                  </div>
+                </li>
+                <li>
+                  <mat-icon>layers</mat-icon>
+                  <div>
+                    <span class="cond-label">产品级别</span>
+                    <span class="cond-value">{{ record.level }}</span>
+                  </div>
+                </li>
+                <li>
+                  <mat-icon>satellite_alt</mat-icon>
+                  <div>
+                    <span class="cond-label">传感器</span>
+                    <span class="cond-value">{{ record.sensor }}</span>
+                  </div>
+                </li>
+                <li>
+                  <mat-icon>swap_horiz</mat-icon>
+                  <div>
+                    <span class="cond-label">极化方式</span>
+                    <span class="cond-value">{{ record.polarization }}</span>
+                  </div>
+                </li>
+                <li>
+                  <mat-icon>trending_up</mat-icon>
+                  <div>
+                    <span class="cond-label">轨道方向</span>
+                    <span class="cond-value">{{ record.orbit }}</span>
+                  </div>
+                </li>
+                <li>
+                  <mat-icon>straighten</mat-icon>
+                  <div>
+                    <span class="cond-label">分辨率</span>
+                    <span class="cond-value">{{ record.resolution }}</span>
+                  </div>
+                </li>
+              </ul>
+            } @else {
+              <div class="ck-empty">暂无可预览的检索记录</div>
+            }
+          </aside>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (toast()) {
+    <div class="fav-toast">{{ toast() }}</div>
+  }
+</div>

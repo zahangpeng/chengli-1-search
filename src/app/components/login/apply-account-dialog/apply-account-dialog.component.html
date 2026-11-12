@@ -1,0 +1,84 @@
+<div class="apply-dialog">
+  <header class="apply-dialog__head">
+    <h2>申请账号</h2>
+    <button
+      type="button"
+      class="apply-dialog__close"
+      aria-label="关闭"
+      (click)="close()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <form class="apply-dialog__body" (ngSubmit)="onSubmit()">
+    <div class="apply-field">
+      <label for="apply-name">姓名 <em>*</em></label>
+      <input
+        id="apply-name"
+        name="name"
+        type="text"
+        placeholder="请输入姓名"
+        [(ngModel)]="name"
+        (input)="error.set('')"
+      />
+    </div>
+
+    <div class="apply-field">
+      <label for="apply-org">所属单位 <em>*</em></label>
+      <input
+        id="apply-org"
+        name="organization"
+        type="text"
+        placeholder="请输入所属单位"
+        [(ngModel)]="organization"
+        (input)="error.set('')"
+      />
+    </div>
+
+    <div class="apply-field">
+      <label for="apply-email">联系邮箱 <em>*</em></label>
+      <input
+        id="apply-email"
+        name="email"
+        type="email"
+        placeholder="请输入联系邮箱"
+        [(ngModel)]="email"
+        (input)="error.set('')"
+      />
+    </div>
+
+    <div class="apply-field">
+      <label for="apply-purpose">用途说明 <em>*</em></label>
+      <textarea
+        id="apply-purpose"
+        name="purpose"
+        rows="3"
+        placeholder="请简要说明申请用途（如：科研、教学、项目等）"
+        [(ngModel)]="purpose"
+        (input)="error.set('')"
+      ></textarea>
+    </div>
+
+    <label class="apply-agree">
+      <input type="checkbox" name="agreed" [(ngModel)]="agreed" />
+      <span>我已阅读并同意《平台数据使用规范》</span>
+    </label>
+
+    @if (error()) {
+      <p class="apply-error" role="alert">{{ error() }}</p>
+    }
+
+    <button
+      type="submit"
+      class="apply-submit"
+      [disabled]="!agreed || submitting()"
+    >
+      提交申请
+    </button>
+
+    @if (submitted()) {
+      <p class="apply-hint" role="status">提交后等待管理员审核。</p>
+    }
+  </form>
+</div>

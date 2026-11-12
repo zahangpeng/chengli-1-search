@@ -11,6 +11,7 @@ import {
   Injector,
   Signal,
   signal,
+  computed,
 } from '@angular/core';
 import {
   DateAdapter,
@@ -69,15 +70,28 @@ import {
   LOCAL_ACCOUNT,
 } from './components/login/auth.constants';
 import { LoginComponent } from './components/login/login.component';
-import { NotificationCenterComponent } from './components/header/notification-center/notification-center.component';
-import { DownloadsDialogComponent } from './components/header/downloads-dialog/downloads-dialog.component';
-import { UserCenterComponent } from './components/user-center/user-center.component';
+import { DownloadCenterPage } from './components/pages/download-center/download-center.page';
+import { FavoritesPage } from './components/pages/favorites/favorites.page';
+import { HelpCenterPage } from './components/pages/help-center/help-center.page';
+import { MessageCenterPage } from './components/pages/message-center/message-center.page';
+import { ProfilePage } from './components/pages/profile/profile.page';
+import { SubscriptionsPage } from './components/pages/subscriptions/subscriptions.page';
 import { MapComponent } from './components/map/map.component';
 import { ResultsMenuComponent } from './components/results-menu/results-menu.component';
 import { EventSearchDeprecationComponent } from './components/shared/event-search-deprecation/event-search-deprecation.component';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
 import * as models from './models';
 import { SearchType } from './models';
+
+export type AppView =
+  | 'search'
+  | 'subscriptions'
+  | 'downloads'
+  | 'favorites'
+  | 'history'
+  | 'messages'
+  | 'profile'
+  | 'help';
 
 @Component({
   selector: 'app-root',
@@ -105,7 +119,12 @@ import { SearchType } from './models';
     MatIcon,
     MatMenu,
     MatMenuTrigger,
-    UserCenterComponent,
+    MessageCenterPage,
+    DownloadCenterPage,
+    SubscriptionsPage,
+    FavoritesPage,
+    ProfilePage,
+    HelpCenterPage,
     TranslateModule,
     LoginComponent,
   ],
@@ -171,33 +190,45 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.store$.dispatch(new uiStore.SetIsOnDemandQueueOpen(true));
   }
 
-  public onOpenNotifications(): void {
-    this.dialog.open(NotificationCenterComponent, {
-      id: 'notificationDialog',
-      maxWidth: '100vw',
-      maxHeight: '100vh',
-    });
-  }
-
-  public onOpenDownloadsDialog(): void {
-    this.dialog.open(DownloadsDialogComponent, {
-      id: 'downloadsDialog',
-      maxWidth: '100vw',
-      maxHeight: '100vh',
-    });
-  }
-
-  public isUserCenterOpen = signal(false);
-
-  public onOpenUserInfo(): void {
-    this.isUserCenterOpen.set(true);
-  }
-
   public interactionTypes = models.MapInteractionModeType;
   public searchType: models.SearchType;
 
   public sessionEmail = signal(this.readSession());
   public isAuthenticated = signal(!!this.sessionEmail());
+
+  public activeView = signal<AppView>('search');
+  public navItems: { view: AppView; label: string }[] = [
+    { view: 'search', label: '数据检索' },
+    { view: 'subscriptions', label: '我的订阅' },
+    { view: 'downloads', label: '下载中心' },
+    { view: 'help', label: '帮助中心' },
+  ];
+  public numberOfScenes$ = this.store$.select(scenesStore.getNumberOfScenes);
+  public isResultsMenuOpen$ = this.store$.select(uiStore.getIsResultsMenuOpen);
+  public queuedCount$ = this.store$
+    .select(queueStore.getDownloads)
+    .pipe(map((d) => (d || []).length));
+
+  public onOpenResultsMenu(): void {
+    this.store$.dispatch(new uiStore.OpenResultsMenu());
+  }
+
+  public displayName = computed(() => {
+    const email = this.sessionEmail();
+
+    return email ? email.split('@')[0] : '科研用户';
+  });
+
+  public onNavigate(view: AppView): void {
+    this.activeView.set(view);
+
+    if (view === 'search') {
+      setTimeout(() => this.mapService.updateSize(), 60);
+    } else {
+      this.store$.dispatch(new uiStore.CloseSidebar());
+    }
+  }
+
   public kioskMode: Signal<boolean> = this.store$.selectSignal(
     searchStore.getKioskMode,
   );
@@ -690,6 +721,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   public onLoginSuccess(email: string): void {
     this.sessionEmail.set(email);
     this.isAuthenticated.set(true);
+    this.activeView.set('search');
   }
 
   public onLogout(): void {

@@ -1,3 +1,63 @@
+@if (isCardView) {
+  <div class="scene-card" [class.scene-card--selected]="isSelected">
+    <label class="scene-card-check" (click)="$event.stopPropagation()">
+      <input
+        type="checkbox"
+        [checked]="checked"
+        (change)="onCheckChanged()"
+      />
+    </label>
+
+    <img
+      class="scene-card-thumb"
+      [src]="scene.thumbnail"
+      onerror="this.src='assets/no-thumb.png'"
+      alt=""
+    />
+
+    <div class="scene-card-body">
+      <div class="scene-card-name" [title]="scene.name">
+        {{ scene.name }}
+      </div>
+
+      <div class="scene-card-line">
+        成像时间：{{ scene.metadata.date | fullDate }}
+      </div>
+
+      <div class="scene-card-line scene-card-line--split">
+        <span>产品级别：{{ scene.metadata.productType }}</span>
+        <span>文件大小：{{ scene.bytes | readableSizeFromBytes }}</span>
+      </div>
+
+      <div class="scene-card-actions">
+        <button
+          type="button"
+          class="scene-card-btn"
+          (click)="onZoomTo(); $event.stopPropagation()"
+        >
+          <mat-icon class="scene-card-btn-icon">place</mat-icon>
+          定位
+        </button>
+        <button
+          type="button"
+          class="scene-card-btn"
+          (click)="onOpenInfo(); $event.stopPropagation()"
+        >
+          <mat-icon class="scene-card-btn-icon">visibility</mat-icon>
+          预览
+        </button>
+        <button
+          type="button"
+          class="scene-card-btn"
+          (click)="onOpenInfo(); $event.stopPropagation()"
+        >
+          <mat-icon class="scene-card-btn-icon">info</mat-icon>
+          详情
+        </button>
+      </div>
+    </div>
+  </div>
+} @else {
 <button
   class="button-flex-row"
   mat-list-item
@@ -152,3 +212,4 @@
     }
   </div>
 </button>
+}

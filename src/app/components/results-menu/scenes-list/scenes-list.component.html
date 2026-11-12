@@ -1,3 +1,4 @@
+<div class="scenes-list-shell">
 <mat-action-list
   class="h100 mp0"
   [ngClass]="{
@@ -13,7 +14,7 @@
 >
   <cdk-virtual-scroll-viewport
     class="list-viewport h100"
-    [itemSize]="searchType === SearchTypes.SBAS ? 48 : 58"
+    [itemSize]="itemSize"
   >
     @if (breakpoint$ | async; as breakpoint) {
       @if (
@@ -23,15 +24,46 @@
         searchType === SearchTypes.CUSTOM_PRODUCTS ||
         searchType === SearchTypes.DISPLACEMENT
       ) {
+        @if (
+          (searchType === SearchTypes.DATASET ||
+            searchType === SearchTypes.LIST) &&
+          scenes.length === 0
+        ) {
+          <div class="scenes-empty">
+            <div class="scenes-empty-icon">
+              <mat-icon>image_not_supported</mat-icon>
+            </div>
+            <p class="scenes-empty-text">当前范围和筛选条件下未找到影像。</p>
+            <div class="scenes-empty-actions">
+              <button
+                type="button"
+                class="scenes-empty-btn"
+                (click)="onAdjustFilters()"
+              >
+                调整条件
+              </button>
+              <button
+                type="button"
+                class="scenes-empty-btn scenes-empty-btn--primary"
+                (click)="onSaveSubscription()"
+              >
+                保存为订阅
+              </button>
+            </div>
+          </div>
+        }
         <div
+          class="scene-virtual-item"
           *cdkVirtualFor="let scene of scenes | slice: 0 : numberProductsInList"
         >
           <app-scene
             (click)="onSceneSelected(scene.id)"
             (toggleScene)="onToggleScene(getGroupCriteria(scene))"
+            (toggleCheck)="onToggleCheck($event)"
             [scene]="scene"
             [offsets]="offsets()"
             [searchType]="searchType"
+            [checked]="isChecked(scene.id)"
             [isQueued]="allQueued[getGroupCriteria(scene)]"
             [hyp3ableByJobType]="
               hyp3ableByScene[scene.groupId] || hyp3ableByScene[scene.name]
@@ -70,3 +102,23 @@
     }
   </cdk-virtual-scroll-viewport>
 </mat-action-list>
+@if (breakpoint$ | async; as footerBreakpoint) {
+  @if (
+    (searchType === SearchTypes.DATASET ||
+      searchType === SearchTypes.LIST) &&
+    footerBreakpoint >= breakpoints.MEDIUM
+  ) {
+    <div class="scenes-list-queue-bar">
+      <span class="scenes-list-queue-count">已选 {{ selectedIds.length }} 景</span>
+      <button
+        type="button"
+        class="scenes-list-queue-btn"
+        [disabled]="selectedIds.length === 0"
+        (click)="onAddSelectedToQueue()"
+      >
+        加入下载队列
+      </button>
+    </div>
+  }
+}
+</div>

@@ -1,0 +1,360 @@
+<div class="ck-page dl-page">
+  <div class="dl-top">
+    <div class="dl-tabs">
+      <button
+        type="button"
+        class="dl-tab"
+        [class.active]="activeTab() === 'platform'"
+        (click)="setTab('platform')"
+      >
+        <mat-icon>cloud_download</mat-icon>
+        <span>获取到平台</span>
+      </button>
+      <button
+        type="button"
+        class="dl-tab"
+        [class.active]="activeTab() === 'local'"
+        (click)="setTab('local')"
+      >
+        <mat-icon>computer</mat-icon>
+        <span>下载到本机</span>
+      </button>
+    </div>
+
+    <div class="dl-hint">
+      <mat-icon>info</mat-icon>
+      <span>服务器任务可在关闭页面后继续执行。</span>
+    </div>
+  </div>
+
+  <div class="dl-filters">
+    @for (item of statusFilters; track item.key) {
+      <button
+        type="button"
+        class="dl-filter"
+        [class.active]="statusFilter() === item.key"
+        (click)="setStatusFilter(item.key)"
+      >
+        {{ item.label }}（{{ filterCount(item.key) }}）
+      </button>
+    }
+  </div>
+
+  <div class="dl-batch">
+    <span class="dl-batch-count">已选择 {{ selectedCount() }} 项</span>
+    <button type="button" class="ck-btn ck-btn--sm" (click)="pauseSelected()">
+      <mat-icon>pause</mat-icon>
+      批量暂停
+    </button>
+    <button type="button" class="ck-btn ck-btn--sm" (click)="resumeSelected()">
+      <mat-icon>play_arrow</mat-icon>
+      批量继续
+    </button>
+    <button type="button" class="ck-btn ck-btn--sm" (click)="retrySelected()">
+      <mat-icon>refresh</mat-icon>
+      批量重试
+    </button>
+  </div>
+
+  <div class="dl-body">
+    <div class="dl-list ck-card">
+      <table class="ck-table dl-table">
+        <thead>
+          <tr>
+            <th class="dl-col-check">
+              <input
+                type="checkbox"
+                [checked]="allSelected()"
+                (change)="toggleSelectAll()"
+                aria-label="全选"
+              />
+            </th>
+            <th class="dl-col-thumb">缩略图</th>
+            <th>任务ID</th>
+            <th>数据源</th>
+            <th>任务名称 / 覆盖区域</th>
+            <th>进度 / 状态</th>
+            <th>创建时间</th>
+            <th class="dl-col-actions">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (task of filteredTasks(); track task.id) {
+            <tr [class.selected]="selectedTask()?.id === task.id" (click)="select(task.id)">
+              <td class="dl-col-check" (click)="$event.stopPropagation()">
+                <input
+                  type="checkbox"
+                  [checked]="isSelected(task.id)"
+                  (change)="toggleSelect(task.id)"
+                  [attr.aria-label]="'选择 ' + task.id"
+                />
+              </td>
+              <td class="dl-col-thumb">
+                <span class="dl-thumb"></span>
+              </td>
+              <td class="dl-id">{{ task.id }}</td>
+              <td>
+                <span class="dl-source" [ngClass]="sourceClass(task.source)">{{ task.source }}</span>
+              </td>
+              <td>
+                <div class="dl-name">{{ task.name }}</div>
+                <div class="dl-region">{{ task.region }}</div>
+              </td>
+              <td>
+                @if (task.status === 'running' || task.status === 'paused') {
+                  <div class="dl-progress">
+                    <div class="dl-progress-bar">
+                      <span [style.width.%]="task.progress"></span>
+                    </div>
+                    <span class="dl-progress-num">{{ task.progress }}%</span>
+                  </div>
+                  <div class="dl-status" [ngClass]="statusClass(task.status)">
+                    {{ statusLabel(task) }}
+                  </div>
+                } @else if (task.status === 'failed') {
+                  <div class="dl-status dl-status--failed">
+                    <mat-icon>error</mat-icon>
+                    {{ statusLabel(task) }}
+                  </div>
+                  <div class="dl-fail-reason">{{ task.failReason }}</div>
+                } @else {
+                  <div class="dl-status" [ngClass]="statusClass(task.status)">
+                    {{ statusLabel(task) }}
+                  </div>
+                }
+              </td>
+              <td class="dl-time">{{ task.createdAt }}</td>
+              <td class="dl-col-actions" (click)="$event.stopPropagation()">
+                @if (task.status === 'running' || task.status === 'queued') {
+                  <button type="button" class="dl-op" (click)="togglePause(task.id)">
+                    <mat-icon>pause</mat-icon>暂停
+                  </button>
+                } @else if (task.status === 'paused') {
+                  <button type="button" class="dl-op" (click)="togglePause(task.id)">
+                    <mat-icon>play_arrow</mat-icon>继续
+                  </button>
+                } @else if (task.status === 'completed') {
+                  <button type="button" class="dl-op" (click)="startLocalDownload()">
+                    <mat-icon>download</mat-icon>下载到本机
+                  </button>
+                } @else {
+                  <button type="button" class="dl-op" (click)="retry(task.id)">
+                    <mat-icon>refresh</mat-icon>重试
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8">
+                <div class="ck-empty">
+                  <mat-icon>inbox</mat-icon>
+                  <span>当前筛选条件下没有任务</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (visibleTask(); as task) {
+      <aside class="dl-detail ck-card">
+        <div class="dl-detail-head">
+          <h3 class="ck-section-title">任务详情</h3>
+          <div class="dl-detail-head-actions">
+            @if (task.status === 'running' || task.status === 'queued' || task.status === 'paused') {
+              <button type="button" class="dl-cancel-btn" (click)="requestCancel(task.id)">
+                取消任务
+              </button>
+            }
+            @if (task.status === 'failed') {
+              <button type="button" class="dl-detail-close" (click)="closeDetail()">
+                <mat-icon>close</mat-icon>
+              </button>
+            } @else {
+              <button type="button" class="dl-detail-close" aria-label="展开">
+                <mat-icon>open_in_full</mat-icon>
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (task.status === 'failed') {
+          <div class="dl-fail">
+            <div class="dl-fail-title">
+              <mat-icon>error</mat-icon>
+              <span>获取失败</span>
+            </div>
+            <p class="dl-fail-desc">失败原因：{{ task.failReason }}</p>
+            <p class="dl-fail-desc">恢复操作：</p>
+            <button type="button" class="ck-btn ck-btn--primary dl-retry-btn" (click)="retry(task.id)">
+              <mat-icon>refresh</mat-icon>
+              重新获取链接并重试
+            </button>
+          </div>
+
+          <div class="dl-detail-block">
+            <h4 class="dl-detail-subtitle">任务信息</h4>
+            <dl class="dl-kv">
+              <dt>任务ID：</dt>
+              <dd>{{ task.id }}</dd>
+              <dt>名称：</dt>
+              <dd>{{ task.name }}</dd>
+              <dt>数据源：</dt>
+              <dd>{{ task.source }}</dd>
+              <dt>覆盖区域：</dt>
+              <dd>{{ task.region }}</dd>
+              <dt>数据量：</dt>
+              <dd>{{ task.size }}</dd>
+              <dt>创建时间：</dt>
+              <dd>{{ task.createdAt }}</dd>
+            </dl>
+          </div>
+
+          <div class="dl-detail-block">
+            <h4 class="dl-detail-subtitle">任务事件日志</h4>
+            <ul class="dl-timeline">
+              @for (event of task.events; track event.time + event.title) {
+                <li class="dl-event" [ngClass]="'dl-event--' + event.tone">
+                  <span class="dl-event-dot"></span>
+                  <div class="dl-event-body">
+                    <div class="dl-event-head">
+                      <span class="dl-event-title">{{ event.title }}</span>
+                      <span class="dl-event-time">{{ event.time }}</span>
+                    </div>
+                    <div class="dl-event-desc">{{ event.desc }}</div>
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <button type="button" class="ck-btn dl-back-btn" (click)="closeDetail()">
+            <mat-icon>arrow_back</mat-icon>
+            返回任务列表
+          </button>
+        } @else {
+          <div class="dl-detail-thumb">
+            <span class="dl-thumb dl-thumb--lg"></span>
+            <div class="dl-detail-meta">
+              <div class="dl-name">{{ task.name }}</div>
+              <div class="dl-region">任务ID：{{ task.id }}</div>
+              <div class="dl-region">数据源：{{ task.source }}</div>
+            </div>
+          </div>
+
+          @if (task.status === 'completed') {
+            <div class="dl-progress-head">
+              <span>获取进度</span>
+              <strong class="dl-progress-done">已完成</strong>
+            </div>
+            <div class="dl-progress-bar dl-progress-bar--lg">
+              <span [style.width.%]="100"></span>
+            </div>
+          } @else {
+            <div class="dl-progress-head">
+              <span>获取进度</span>
+              <strong class="dl-progress-pct">{{ task.progress }}%</strong>
+            </div>
+            <div class="dl-progress-bar dl-progress-bar--lg">
+              <span [style.width.%]="task.progress"></span>
+            </div>
+          }
+
+          <dl class="dl-metrics">
+            <div class="dl-metric">
+              <dt><mat-icon>speed</mat-icon>速度</dt>
+              <dd>{{ task.speed }}</dd>
+            </div>
+            <div class="dl-metric">
+              <dt><mat-icon>cloud_queue</mat-icon>剩余数据量</dt>
+              <dd>{{ task.remain }}</dd>
+            </div>
+            <div class="dl-metric">
+              <dt><mat-icon>schedule</mat-icon>预计剩余时间</dt>
+              <dd>{{ task.eta }}</dd>
+            </div>
+          </dl>
+
+          <div class="dl-detail-block dl-target">
+            <h4 class="dl-detail-subtitle">目标位置</h4>
+            <div class="dl-target-row">
+              <span class="dl-target-type">
+                {{ task.tab === 'platform' ? '平台工作空间' : '本机目录' }}
+              </span>
+              <button type="button" class="dl-icon-btn" aria-label="打开位置">
+                <mat-icon>open_in_new</mat-icon>
+              </button>
+            </div>
+            <div class="dl-target-path">{{ task.target }}</div>
+          </div>
+
+          <div class="dl-checksum">
+            <span class="dl-checksum-label">
+              <mat-icon>verified_user</mat-icon>
+              数据校验
+            </span>
+            @if (task.checksum === 'verified') {
+              <span class="ck-chip ck-chip--success">校验通过</span>
+            } @else {
+              <span class="ck-chip ck-chip--warning">待完成</span>
+            }
+          </div>
+
+          @if (task.status === 'completed') {
+            <button type="button" class="ck-btn ck-btn--primary dl-back-btn" (click)="startLocalDownload()">
+              <mat-icon>download</mat-icon>
+              下载到本机
+            </button>
+          }
+        }
+      </aside>
+    }
+  </div>
+</div>
+
+@if (showHandoffDialog()) {
+  <div class="dl-modal-mask" (click)="cancelLocalDownload()">
+    <div class="dl-modal" (click)="$event.stopPropagation()">
+      <div class="dl-modal-head">
+        <h3>本机下载交接确认</h3>
+        <button type="button" class="dl-icon-btn" (click)="cancelLocalDownload()" aria-label="关闭">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="dl-modal-body">
+        <mat-icon>file_download</mat-icon>
+        <p>文件将交由浏览器下载，请在浏览器下载列表查看进度。</p>
+      </div>
+      <div class="dl-modal-foot">
+        <button type="button" class="ck-btn" (click)="cancelLocalDownload()">取消</button>
+        <button type="button" class="ck-btn ck-btn--primary" (click)="confirmLocalDownload()">
+          开始下载
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showCancelDialog()) {
+  <div class="dl-cancel-mask" (click)="dismissCancel()">
+    <div class="dl-cancel-card" (click)="$event.stopPropagation()">
+      <button type="button" class="dl-cancel-close" (click)="dismissCancel()" aria-label="关闭">
+        <mat-icon>close</mat-icon>
+      </button>
+      <div class="dl-cancel-icon">
+        <mat-icon>report_problem</mat-icon>
+      </div>
+      <p class="dl-cancel-text">取消后任务将停止，已完成文件不受影响。</p>
+      <div class="dl-cancel-foot">
+        <button type="button" class="dl-cancel-keep" (click)="dismissCancel()">保留任务</button>
+        <button type="button" class="dl-cancel-confirm" (click)="confirmCancel()">确认取消</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast()) {
+  <div class="dl-toast">{{ toast() }}</div>
+}

@@ -7,15 +7,18 @@ import {
   EventEmitter,
   inject,
 } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatListItem } from '@angular/material/list';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { SceneInfoDialogComponent } from '@components/results-menu/scene-detail/scene-info-dialog/scene-info-dialog.component';
 import { CopyToClipboardComponent } from '@components/shared/copy-to-clipboard/copy-to-clipboard.component';
 import { FileNameComponent } from '@components/shared/file-name/file-name.component';
 import * as models from '@models';
 import { ShortDatePipe, FullDatePipe } from '@pipes/short-date.pipe';
+import { ReadableSizeFromBytesPipe } from '@pipes/readable-size-from-bytes.pipe';
 import * as services from '@services';
 
 import { BaselineSceneControlsComponent } from './baseline-scene-controls/baseline-scene-controls.component';
@@ -37,6 +40,7 @@ import { SceneControlsComponent } from './scene-controls/scene-controls.componen
     BaselineSceneControlsComponent,
     ShortDatePipe,
     FullDatePipe,
+    ReadableSizeFromBytesPipe,
     TranslateModule,
   ],
 })
@@ -44,11 +48,13 @@ export class SceneComponent implements OnInit {
   env = inject(services.EnvironmentService);
   private screenSize = inject(services.ScreenSizeService);
   private mapService = inject(services.MapService);
+  private dialog = inject(MatDialog);
 
   @Input() scene: models.CMRProduct;
   @Input() searchType: models.SearchType;
 
   @Input() isSelected: boolean;
+  @Input() checked = false;
   @Input() offsets: { temporal: number; perpendicular: number } = {
     temporal: 0,
     perpendicular: null,
@@ -64,6 +70,7 @@ export class SceneComponent implements OnInit {
   };
 
   @Output() toggleScene = new EventEmitter();
+  @Output() toggleCheck = new EventEmitter<string>();
 
   public hovered: boolean;
   public breakpoint: models.Breakpoints;
@@ -91,5 +98,27 @@ export class SceneComponent implements OnInit {
 
   public onToggleScene(): void {
     this.toggleScene.emit();
+  }
+
+  public get isCardView(): boolean {
+    return (
+      (this.searchType === models.SearchType.DATASET ||
+        this.searchType === models.SearchType.LIST) &&
+      this.breakpoint > models.Breakpoints.SMALL
+    );
+  }
+
+  public onCheckChanged(): void {
+    this.toggleCheck.emit(this.scene.id);
+  }
+
+  public onOpenInfo(): void {
+    this.dialog.open(SceneInfoDialogComponent, {
+      data: { scene: this.scene },
+      width: '820px',
+      maxWidth: '94vw',
+      maxHeight: '92vh',
+      panelClass: 'scene-info-dialog',
+    });
   }
 }

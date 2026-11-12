@@ -1,5 +1,22 @@
 @if (breakpoint$ | async; as breakpoint) {
   <div class="query-panel">
+    <!-- ===== 标题行 ===== -->
+    <div class="panel-heading">
+      <div class="panel-heading-main">
+        <span class="panel-title">数据检索</span>
+        <span class="panel-badge">SAR</span>
+      </div>
+      <button
+        type="button"
+        class="subscribe-button"
+        (click)="onSaveSubscription()"
+      >
+        <mat-icon>bookmark_border</mat-icon>
+        <span>保存为订阅</span>
+      </button>
+    </div>
+
+    <!-- ===== 页签 ===== -->
     <div class="panel-tabs">
       <button
         type="button"
@@ -7,7 +24,7 @@
         [class.active]="activeTab === 'condition'"
         (click)="onTabChange('condition')"
       >
-        {{ 'CONDITION_QUERY' | translate }}
+        条件查询
       </button>
       <button
         type="button"
@@ -15,159 +32,259 @@
         [class.active]="activeTab === 'precise'"
         (click)="onTabChange('precise')"
       >
-        {{ 'PRECISE_QUERY' | translate }}
+        精准查询
       </button>
     </div>
 
     <div class="panel-scroll">
       @if (activeTab === 'condition') {
         <!-- ===== 条件查询 ===== -->
-        <div class="sensor-segment">
-          <button type="button" class="sensor-btn active">
-            {{ 'SAR' | translate }}
-          </button>
-        </div>
-
-        <div class="dataset-row">
-          <app-dataset-selector
-            [selected]="dataset().id"
-            (selectedChange)="onDatasetChange($event)"
-            [datasets]="datasets"
+        <div class="field-row satellite-row">
+          <span class="field-label">卫星选择</span>
+          <select
+            class="native-select satellite-select"
+            [value]="satellite"
+            (change)="onSatelliteChange($event)"
           >
-          </app-dataset-selector>
+            <option value="CHENGLI-1">成理一号</option>
+          </select>
         </div>
 
-        <section class="panel-card range-card">
-          <div class="section-title">
-            {{ 'RANGE_SELECTION' | translate }}<span class="required">*</span>
-          </div>
-          <p class="range-hint">{{ 'PLEASE_SELECT_SEARCH_RANGE' | translate }}</p>
-
-          <div class="range-actions">
+        <!-- ① 空间范围 -->
+        <section class="panel-section">
+          <div class="section-heading">
+            <span class="step-badge">1</span>
+            <span class="section-title">空间范围</span>
             <button
               type="button"
-              class="range-btn"
-              (click)="onDrawMode(drawModes.POINT)"
-            >
-              <mat-icon>place</mat-icon>
-              <span>{{ 'POINT' | translate }}</span>
-            </button>
-            <button
-              type="button"
-              class="range-btn"
-              (click)="onOpenAdminRegion()"
-            >
-              <mat-icon>public</mat-icon>
-              <span>{{ 'ADMINISTRATIVE_REGION' | translate }}</span>
-            </button>
-            <button
-              type="button"
-              class="range-btn"
-              (click)="onDrawMode(drawModes.BOX)"
-            >
-              <mat-icon>crop_square</mat-icon>
-              <span>{{ 'RECTANGLE_DRAW' | translate }}</span>
-            </button>
-            <button
-              type="button"
-              class="range-btn"
+              class="more-link"
               [matMenuTriggerFor]="moreMenu"
             >
-              <mat-icon>apps</mat-icon>
-              <span>{{ 'MORE' | translate }}</span>
-              <mat-icon class="caret">expand_more</mat-icon>
+              更多方式
+              <mat-icon>expand_more</mat-icon>
             </button>
           </div>
 
-          <p class="range-tip">{{ 'DRAW_RANGE_TIP' | translate }}</p>
+          <div class="range-grid">
+            <button
+              type="button"
+              class="range-btn"
+              [class.active]="selectedRangeMode === 'admin'"
+              (click)="onAdminRegion()"
+            >
+              <mat-icon>place</mat-icon>
+              <span>行政区划</span>
+            </button>
+            <button
+              type="button"
+              class="range-btn"
+              [class.active]="selectedRangeMode === 'box'"
+              (click)="onDrawRectangle()"
+            >
+              <mat-icon>crop_square</mat-icon>
+              <span>矩形绘制</span>
+            </button>
+            <button
+              type="button"
+              class="range-btn"
+              [class.active]="selectedRangeMode === 'polygon'"
+              (click)="onDrawPolygon()"
+            >
+              <svg class="range-svg-icon" viewBox="0 0 24 24">
+                <path
+                  d="M2,2V8H4.28L5.57,16H4V22H10V20.06L15,20.05V22H21V16H19.17L20,9H22V3H16V6.53L14.8,8H9.59L8,5.82V2M4,4H6V6H4M18,5H20V7H18M6.31,8H7.11L9,10.59V14H15V10.91L16.57,9H18L17.16,16H15V18.06H10V16H7.6M11,10H13V12H11M6,18H8V20H6M17,18H19V20H17"
+                />
+              </svg>
+              <span>多边形绘制</span>
+            </button>
+            <button
+              type="button"
+              class="range-btn"
+              [class.active]="selectedRangeMode === 'upload'"
+              (click)="onUploadRange()"
+            >
+              <mat-icon>upload</mat-icon>
+              <span>上传范围</span>
+            </button>
+          </div>
+
+          @if (geocode()) {
+            <div class="area-chip">
+              <mat-icon>place</mat-icon>
+              <span class="chip-label">{{ geocode() }}</span>
+              <button
+                type="button"
+                class="chip-clear"
+                aria-label="清除查询区域"
+                (click)="onClearGeocode()"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          }
+
+          <mat-menu #moreMenu="matMenu">
+            <button mat-menu-item (click)="onSelectPoint()">
+              <mat-icon>my_location</mat-icon>
+              <span>点选位置</span>
+            </button>
+            <button mat-menu-item (click)="onCoordinateInput()">
+              <mat-icon>near_me</mat-icon>
+              <span>坐标输入</span>
+            </button>
+            <button mat-menu-item (click)="onMyAOI()">
+              <mat-icon>bookmark</mat-icon>
+              <span>我的 AOI</span>
+            </button>
+          </mat-menu>
         </section>
 
-        <mat-menu #moreMenu="matMenu">
-          <button mat-menu-item (click)="onUploadFile()">
-            <mat-icon>upload_file</mat-icon>
-            <span>{{ 'UPLOAD_FILE' | translate }}</span>
-          </button>
-          <button mat-menu-item (click)="onCoordinateInput()">
-            <mat-icon>near_me</mat-icon>
-            <span>{{ 'COORDINATE_INPUT' | translate }}</span>
-          </button>
-          <button mat-menu-item (click)="onMyAOI()">
-            <mat-icon>bookmark</mat-icon>
-            <span>{{ 'MY_AOI' | translate }}</span>
-          </button>
-        </mat-menu>
-
+        <!-- ② 拍摄时间 -->
         <section class="panel-section">
-          <div class="section-title">
-            {{ 'CAPTURE_DATE' | translate }}<span class="required">*</span>
+          <div class="section-heading">
+            <span class="step-badge">2</span>
+            <span class="section-title">拍摄时间</span>
           </div>
-          <app-date-selector></app-date-selector>
+
+          <div class="date-row">
+            <app-date-selector></app-date-selector>
+          </div>
 
           <div class="quick-ranges">
-            @for (range of quickRanges; track range.days) {
+            @for (range of visibleQuickRanges; track range.days) {
               <button
                 type="button"
                 class="quick-range"
                 [class.active]="activeQuickRange === range.days"
                 (click)="onQuickRange(range.days)"
               >
-                {{ range.key | translate }}
+                {{ range.label }}
               </button>
             }
           </div>
         </section>
 
-        <section class="panel-section slider-section">
-          <div class="slider-row">
-            <span class="slider-label">{{ 'CLOUD_COVER' | translate }}</span>
-            <mat-slider class="slider" min="0" max="100" step="5" discrete>
-              <input
-                matSliderThumb
-                [value]="cloudCover"
-                (input)="onCloudCoverChange($event)"
-              />
-            </mat-slider>
-            <span class="slider-value">{{ cloudCover }}%</span>
+        <!-- ③ 数据条件 -->
+        <section class="panel-section">
+          <div class="section-heading">
+            <span class="step-badge">3</span>
+            <span class="section-title">数据条件</span>
           </div>
 
-          <div class="slider-row">
-            <span class="slider-label">{{ 'SIDE_LOOK_ANGLE' | translate }}</span>
-            <mat-slider class="slider" min="0" max="45" step="1" discrete>
-              <input
-                matSliderThumb
-                [value]="sideLookAngle"
-                (input)="onSideLookAngleChange($event)"
-              />
-            </mat-slider>
-            <span class="slider-value">{{ sideLookAngle }}°</span>
+          <div class="filter-grid">
+            <label class="filter-field">
+              <span class="filter-label">产品级别</span>
+              <select
+                class="native-select"
+                [value]="productLevel"
+                (change)="onProductLevelChange($event)"
+              >
+                <option value="ALL">全部</option>
+                <option value="SLC">SLC</option>
+                <option value="GRD">GRD</option>
+                <option value="OCN">OCN</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span class="filter-label">成像模式</span>
+              <select
+                class="native-select"
+                [value]="sarBeamMode"
+                (change)="onBeamModeChange($event)"
+              >
+                <option value="ALL">全部</option>
+                <option value="STRIP">条带模式</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span class="filter-label">极化方式</span>
+              <select
+                class="native-select"
+                [value]="sarPolarization"
+                (change)="onPolarizationChange($event)"
+              >
+                <option value="ALL">全部</option>
+                <option value="VV+VH">双极化</option>
+                <option value="VV">单极化 VV</option>
+                <option value="HH">单极化 HH</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span class="filter-label">轨道方向</span>
+              <select
+                class="native-select"
+                [value]="sarDirection"
+                (change)="onDirectionChange($event)"
+              >
+                <option value="ALL">全部</option>
+                <option value="ASCENDING">升轨</option>
+                <option value="DESCENDING">降轨</option>
+              </select>
+            </label>
           </div>
 
-          <div class="slider-row">
-            <span class="slider-label">{{ 'RESOLUTION' | translate }}</span>
-            <mat-slider class="slider" min="0.3" max="2" step="0.1" discrete>
-              <input
-                matSliderThumb
-                [value]="resolution"
-                (input)="onResolutionChange($event)"
-              />
-            </mat-slider>
-            <span class="slider-value">{{ resolution }}m</span>
-          </div>
+          <button
+            type="button"
+            class="advanced-toggle"
+            [class.open]="advancedFiltersOpen"
+            (click)="toggleAdvancedFilters()"
+          >
+            <span>高级筛选</span>
+            <mat-icon>expand_more</mat-icon>
+          </button>
+
+          @if (advancedFiltersOpen) {
+            <div class="advanced-panel">
+              <div class="filter-grid">
+                <label class="filter-field">
+                  <span class="filter-label">分辨率</span>
+                  <select
+                    class="native-select"
+                    [value]="resolution"
+                    (change)="onResolutionChange($event)"
+                  >
+                    <option value="ALL">全部</option>
+                    <option value="1M">1m</option>
+                    <option value="3M">3m</option>
+                    <option value="10M">10m</option>
+                  </select>
+                </label>
+
+                <label class="filter-field">
+                  <span class="filter-label">入射角</span>
+                  <select
+                    class="native-select"
+                    [value]="incidenceAngle"
+                    (change)="onIncidenceAngleChange($event)"
+                  >
+                    <option value="ALL">全部</option>
+                    <option value="15-30">15°-30°</option>
+                    <option value="30-45">30°-45°</option>
+                    <option value="45-60">45°-60°</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          }
         </section>
 
-        <div class="panel-info">
-          <app-info-bar></app-info-bar>
+        <!-- 提示框 -->
+        <div class="query-hint">
+          <div class="hint-title">
+            <mat-icon>check_circle</mat-icon>
+            <span>
+              {{ geocode() ? '查询范围已设置' : '尚未设置查询范围' }}
+            </span>
+          </div>
+          <p>设置条件后，点击查询影像</p>
         </div>
       }
 
       @if (activeTab === 'precise') {
         <!-- ===== 精准查询 ===== -->
-        <div class="sensor-segment">
-          <button type="button" class="sensor-btn active">
-            {{ 'SAR' | translate }}
-          </button>
-        </div>
-
         <div class="precise-field">
           <div class="precise-label">
             {{ 'SCENE_ID' | translate }}<span class="required">*</span>
@@ -183,6 +300,7 @@
       }
     </div>
 
+    <!-- ===== 底部操作栏 ===== -->
     <footer class="panel-footer">
       <button type="button" class="reset-button" (click)="onReset()">
         {{ 'RESET' | translate }}

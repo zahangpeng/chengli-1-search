@@ -15,6 +15,8 @@ import {
   inject,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
 import { MatActionList, MatListItem } from '@angular/material/list';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
@@ -42,6 +44,7 @@ import * as queueStore from '@store/queue';
 import * as scenesStore from '@store/scenes';
 import * as searchStore from '@store/search';
 
+import { DownloadTaskDialogComponent } from './download-task-dialog/download-task-dialog.component';
 import { PairComponent } from './pair/pair.component';
 import { SceneComponent } from './scene/scene.component';
 
@@ -62,6 +65,7 @@ const INFINITY = 2e10;
     SceneComponent,
     MatListItem,
     MatButton,
+    MatIcon,
     PairComponent,
     AsyncPipe,
     SlicePipe,
@@ -79,6 +83,7 @@ export class ScenesListComponent
   private hyp3 = inject(services.Hyp3ApiService);
   private hyp3JobPolling = inject(services.Hyp3JobPollingService);
   private notificationService = inject(services.NotificationService);
+  private dialog = inject(MatDialog);
 
   @ViewChild(CdkVirtualScrollViewport, { static: true })
   scroll: CdkVirtualScrollViewport;
@@ -99,6 +104,7 @@ export class ScenesListComponent
   public allJobNames: string[] = [];
   public queuedJobs: QueuedHyp3Job[] = [];
   public selected: string;
+  public selectedIds: string[] = [];
 
   public hyp3ableByScene: Record<
     string,
@@ -125,6 +131,21 @@ export class ScenesListComponent
 
   public searchType: models.SearchType;
   public SearchTypes = models.SearchType;
+
+  public get itemSize(): number {
+    if (this.searchType === models.SearchType.SBAS) {
+      return 48;
+    }
+
+    if (
+      this.searchType === models.SearchType.DATASET ||
+      this.searchType === models.SearchType.LIST
+    ) {
+      return 112;
+    }
+
+    return 58;
+  }
 
   ngOnInit() {
     this.keyboardService.init();
@@ -176,6 +197,9 @@ export class ScenesListComponent
     this.subs.add(
       sortedScenesWithDelay$.subscribe((scenes) => {
         this.scenes = scenes;
+        this.selectedIds = this.selectedIds.filter((id) =>
+          scenes.some((s) => s.id === id),
+        );
 
         this.loadDummyProducts(scenes);
         this.removeLoadedScenes(scenes);
@@ -485,6 +509,49 @@ export class ScenesListComponent
   public onPairSelected(pair: string[]) {
     this.selectedFromList = true;
     this.store$.dispatch(new scenesStore.SetSelectedPair(pair));
+  }
+
+  public isChecked(id: string): boolean {
+    return this.selectedIds.includes(id);
+  }
+
+  public onToggleCheck(id: string): void {
+    this.selectedIds = this.isChecked(id)
+      ? this.selectedIds.filter((selectedId) => selectedId !== id)
+      : [...this.selectedIds, id];
+  }
+
+  public onAddSelectedToQueue(): void {
+    const products = this.scenes.filter((scene) =>
+      this.selectedIds.includes(scene.id),
+    );
+
+    if (products.length === 0) {
+      return;
+    }
+
+    this.subs.add(
+      this.dialog
+        .open(DownloadTaskDialogComponent, {
+          data: { scenes: products },
+          width: '520px',
+          maxWidth: '92vw',
+        })
+        .afterClosed()
+        .subscribe((created) => {
+          if (created) {
+            this.selectedIds = [];
+          }
+        }),
+    );
+  }
+
+  public onAdjustFilters(): void {
+    // 设计稿占位：暂不触发筛选调整
+  }
+
+  public onSaveSubscription(): void {
+    this.notificationService.info('已保存为订阅（示意）');
   }
 
   public onToggleScene(groupCriteria: string): void {

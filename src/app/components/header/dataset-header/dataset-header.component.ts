@@ -3,17 +3,14 @@ import { Component, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { AdminRegionDialogComponent } from '@components/header/dataset-header/admin-region-dialog/admin-region-dialog.component';
 import { AoiFilterDialogComponent } from '@components/header/dataset-header/aoi-filter-dialog/aoi-filter-dialog.component';
 import { CoordinateInputDialogComponent } from '@components/header/dataset-header/coordinate-input-dialog/coordinate-input-dialog.component';
-import { InfoBarComponent } from '@components/header/info-bar/info-bar.component';
 import { MyAoiDialogComponent } from '@components/header/dataset-header/my-aoi-dialog/my-aoi-dialog.component';
 import { SearchButtonComponent } from '@components/shared/search-button/search-button.component';
-import { DatasetSelectorComponent } from '@components/shared/selectors/dataset-selector/dataset-selector.component';
 import { DateSelectorComponent } from '@components/shared/selectors/date-selector/date-selector.component';
 import * as models from '@models';
 import * as services from '@services';
@@ -21,6 +18,8 @@ import { AppState } from '@store';
 import * as filterStore from '@store/filters';
 import * as mapStore from '@store/map';
 import * as uiStore from '@store/ui';
+
+type RangeMode = 'admin' | 'box' | 'polygon' | 'upload' | 'point';
 
 @Component({
   selector: 'app-dataset-header',
@@ -33,12 +32,8 @@ import * as uiStore from '@store/ui';
     MatMenu,
     MatMenuItem,
     MatMenuTrigger,
-    MatSlider,
-    MatSliderThumb,
-    DatasetSelectorComponent,
     DateSelectorComponent,
     SearchButtonComponent,
-    InfoBarComponent,
   ],
 })
 export class DatasetHeaderComponent {
@@ -46,6 +41,7 @@ export class DatasetHeaderComponent {
   private screenSize = inject(services.ScreenSizeService);
   private mapService = inject(services.MapService);
   private dialog = inject(MatDialog);
+  private notificationService = inject(services.NotificationService);
 
   public datasets = models.datasetList;
   public breakpoint$ = this.screenSize.breakpoint$;
@@ -53,23 +49,41 @@ export class DatasetHeaderComponent {
   public dataset = this.store$.selectSignal(filterStore.getSelectedDataset);
   public drawModes = models.MapDrawModeType;
   public sceneIds = this.store$.selectSignal(filterStore.getSearchList);
+  public geocode = this.store$.selectSignal(filterStore.getGeocodeArea);
 
   public activeTab: 'condition' | 'precise' = 'condition';
   public activeQuickRange: number = null;
-  public cloudCover = 20;
-  public sideLookAngle = 30;
-  public resolution = 1;
+
+  // 本地界面状态（不参与检索 dispatch）
+  public satellite = 'CHENGLI-1';
+  public selectedRangeMode: RangeMode = 'admin';
+  public productLevel = 'ALL';
+  public sarBeamMode = 'ALL';
+  public sarPolarization = 'ALL';
+  public sarDirection = 'ALL';
+  public resolution = 'ALL';
+  public incidenceAngle = 'ALL';
+  public advancedFiltersOpen = false;
 
   public quickRanges = [
-    { days: 7, key: 'PAST_WEEK' },
-    { days: 30, key: 'PAST_MONTH' },
-    { days: 90, key: 'PAST_3_MONTHS' },
-    { days: 182, key: 'PAST_6_MONTHS' },
-    { days: 365, key: 'PAST_YEAR' },
+    { days: 7, key: 'PAST_WEEK', label: '近一周' },
+    { days: 30, key: 'PAST_MONTH', label: '近一月' },
+    { days: 90, key: 'PAST_3_MONTHS', label: '近三月' },
+    { days: 182, key: 'PAST_6_MONTHS', label: '近六月' },
+    { days: 365, key: 'PAST_YEAR', label: '近一年' },
   ];
+  public visibleQuickRanges = this.quickRanges.slice(0, 3);
 
   public onDatasetChange(dataset: string): void {
     this.store$.dispatch(new filterStore.SetSelectedDataset(dataset));
+  }
+
+  public onSaveSubscription(): void {
+    this.notificationService.info('已保存为订阅（示意）');
+  }
+
+  public onSatelliteChange(event: Event): void {
+    this.satellite = (event.target as HTMLSelectElement).value;
   }
 
   public onToggleAoiOptions(): void {
@@ -83,6 +97,36 @@ export class DatasetHeaderComponent {
       new mapStore.SetMapInteractionMode(models.MapInteractionModeType.DRAW),
     );
     this.store$.dispatch(new uiStore.CloseAOIOptions());
+  }
+
+  public onAdminRegion(): void {
+    this.selectedRangeMode = 'admin';
+    this.onOpenAdminRegion();
+  }
+
+  public onDrawRectangle(): void {
+    this.selectedRangeMode = 'box';
+    this.onDrawMode(models.MapDrawModeType.BOX);
+  }
+
+  public onDrawPolygon(): void {
+    this.selectedRangeMode = 'polygon';
+    this.onDrawMode(models.MapDrawModeType.POLYGON);
+  }
+
+  public onUploadRange(): void {
+    this.selectedRangeMode = 'upload';
+    this.onUploadFile();
+  }
+
+  public onSelectPoint(): void {
+    this.selectedRangeMode = 'point';
+    this.onDrawMode(models.MapDrawModeType.POINT);
+  }
+
+  public onClearGeocode(): void {
+    this.store$.dispatch(new filterStore.SetGeocode(''));
+    this.store$.dispatch(new filterStore.SetGeocodeCenter(null));
   }
 
   public onCoordinateInput(): void {
@@ -139,6 +183,16 @@ export class DatasetHeaderComponent {
     this.store$.dispatch(new filterStore.SetSearchList([]));
     this.mapService.clearDrawLayer();
     this.activeQuickRange = null;
+
+    this.satellite = 'CHENGLI-1';
+    this.selectedRangeMode = 'admin';
+    this.productLevel = 'ALL';
+    this.sarBeamMode = 'ALL';
+    this.sarPolarization = 'ALL';
+    this.sarDirection = 'ALL';
+    this.resolution = 'ALL';
+    this.incidenceAngle = 'ALL';
+    this.advancedFiltersOpen = false;
   }
 
   public onTabChange(tab: 'condition' | 'precise'): void {
@@ -154,15 +208,31 @@ export class DatasetHeaderComponent {
     this.store$.dispatch(new filterStore.SetSearchList(list));
   }
 
-  public onCloudCoverChange(event: Event): void {
-    this.cloudCover = Number((event.target as HTMLInputElement).value);
+  public onProductLevelChange(event: Event): void {
+    this.productLevel = (event.target as HTMLSelectElement).value;
   }
 
-  public onSideLookAngleChange(event: Event): void {
-    this.sideLookAngle = Number((event.target as HTMLInputElement).value);
+  public onBeamModeChange(event: Event): void {
+    this.sarBeamMode = (event.target as HTMLSelectElement).value;
+  }
+
+  public onPolarizationChange(event: Event): void {
+    this.sarPolarization = (event.target as HTMLSelectElement).value;
+  }
+
+  public onDirectionChange(event: Event): void {
+    this.sarDirection = (event.target as HTMLSelectElement).value;
   }
 
   public onResolutionChange(event: Event): void {
-    this.resolution = Number((event.target as HTMLInputElement).value);
+    this.resolution = (event.target as HTMLSelectElement).value;
+  }
+
+  public onIncidenceAngleChange(event: Event): void {
+    this.incidenceAngle = (event.target as HTMLSelectElement).value;
+  }
+
+  public toggleAdvancedFilters(): void {
+    this.advancedFiltersOpen = !this.advancedFiltersOpen;
   }
 }

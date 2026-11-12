@@ -11,6 +11,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 
 import { AccountDialogComponent } from './account-dialog/account-dialog.component';
+import { ApplyAccountDialogComponent } from './apply-account-dialog/apply-account-dialog.component';
 import {
   AUTH_STORAGE_KEY,
   LOCAL_ACCOUNT,
@@ -33,6 +34,7 @@ export class LoginComponent {
   public email = '';
   public password = '';
   public showPassword = false;
+  public rememberMe = true;
   public error = signal('');
   public info = signal('');
   public submitting = signal(false);
@@ -62,11 +64,11 @@ export class LoginComponent {
       });
   }
 
-  public onApplyAccount(): void {
-    this.dialog.open(AccountDialogComponent, {
-      data: { mode: 'apply', email: this.email.trim() },
-      width: '420px',
-      panelClass: 'chengli-account-dialog',
+  public openApplyAccount(): void {
+    this.dialog.open(ApplyAccountDialogComponent, {
+      width: '520px',
+      maxWidth: '92vw',
+      panelClass: 'apply-account-dialog',
       autoFocus: false,
       restoreFocus: false,
     });
