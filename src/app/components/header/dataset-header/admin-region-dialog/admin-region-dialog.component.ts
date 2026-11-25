@@ -94,7 +94,13 @@ export class AdminRegionDialogComponent {
 
   public onConfirm(): void {
     if (this.selected) {
-      this.store$.dispatch(new filterStore.SetGeocode(this.selected));
+      // 把 drillStack 上的祖先 + 当前选中的叶子拼成完整地址路径，
+      // 例如："河北省 / 唐山市 / 路南区"
+      const fullPath = [
+        ...this.drillStack.map((p) => p.name),
+        this.selected,
+      ].join(' / ');
+      this.store$.dispatch(new filterStore.SetGeocode(fullPath));
       this.store$.dispatch(new filterStore.SetGeocodeCenter(this.selectedCenter));
 
       if (this.selectedCenter) {

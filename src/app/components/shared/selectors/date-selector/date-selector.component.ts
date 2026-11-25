@@ -42,14 +42,22 @@ export class DateSelectorComponent implements OnInit, OnDestroy {
 
   public extrema: DateRangeExtrema;
 
-  private currentDate = new Date();
+  // 允许选择未来日期（用于未来卫星数据的查询/任务规划），最远可选到 12 个月后
+  private readonly FUTURE_END_MONTHS = 12;
+
   private selectedDataset$ = this.store$.select(
     filtersStore.getSelectedDataset,
   );
   public maxDate$ = this.selectedDataset$.pipe(
-    map((dataset) => dataset.date.end),
-    map((endDate) => {
-      const date = endDate <= this.currentDate ? endDate : this.currentDate;
+    map((dataset) => {
+      const now = new Date();
+      const futureEnd = new Date(
+        now.getFullYear(),
+        now.getMonth() + this.FUTURE_END_MONTHS + 1,
+        0,
+      );
+      const datasetEnd = dataset?.date?.end ?? now;
+      const date = datasetEnd > futureEnd ? datasetEnd : futureEnd;
 
       if (this.extendEndDateBy && !!date) {
         const d = new Date(date.valueOf());

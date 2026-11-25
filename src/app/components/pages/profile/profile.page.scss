@@ -395,13 +395,12 @@
     box-sizing: border-box;
   }
 
-  // 关键：固定 label 列宽 + 输入列限宽并左对齐，避免 auto 列被拉伸把输入框推到最右侧
+  // 固定 label 列宽，输入框铺满剩余宽度，避免右侧出现大段留白
   .pwd-row {
     display: grid;
-    grid-template-columns: 88px minmax(0, 380px);
+    grid-template-columns: 88px minmax(0, 1fr);
     gap: 0 12px;
     align-items: center;
-    justify-content: start;
     padding: 8px 0;
 
     > label {

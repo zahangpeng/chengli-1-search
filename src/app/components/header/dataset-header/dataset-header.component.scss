@@ -613,20 +613,29 @@
 .reset-button {
   flex: 0 0 auto;
   height: 38px;
-  padding: 0 16px;
-  font-size: 12.5px;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--ck-text-2);
   cursor: pointer;
   background: #ffffff;
   border: 1px solid var(--ck-border);
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   transition:
     color 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 
   &:hover {
     color: var(--ck-primary);
     border-color: #b9c6ff;
+    background: #f7f9ff;
+    box-shadow: 0 2px 6px rgba(30, 79, 216, 0.08);
+  }
+
+  &:active {
+    transform: translateY(1px);
   }
 }
 
@@ -641,28 +650,64 @@ app-search-button {
   width: 100%;
 }
 
-::ng-deep app-search-button #dataset-button-toggle-group {
+// 彻底清除 Material button-toggle-group 自带的白框 / 边框 / 阴影，
+// 让内部 .search-button 成为唯一可见元素
+::ng-deep app-search-button #dataset-button-toggle-group,
+::ng-deep app-search-button #dataset-button-toggle-group.mat-button-toggle-group-appearance-standard,
+::ng-deep app-search-button #dataset-button-toggle-group.mat-button-toggle-group-appearance-outline,
+::ng-deep app-search-button #dataset-button-toggle-group.mat-button-toggle-group-appearance-text {
   display: block;
   width: 100%;
-  height: 38px;
+  height: 40px;
   overflow: hidden;
-  background: var(--ck-primary);
+  background: transparent !important;
   border: none !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  &::before,
+  &::after {
+    display: none !important;
+  }
 }
 
 ::ng-deep app-search-button .mat-button-toggle {
   width: 100%;
-  height: 38px;
+  height: 40px;
   background: transparent !important;
   border: none !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  &::before,
+  &::after {
+    display: none !important;
+  }
+
+  &.mat-button-toggle-checked {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
 }
 
-::ng-deep app-search-button .mat-button-toggle-button {
+::ng-deep app-search-button .mat-button-toggle-button,
+::ng-deep app-search-button .mat-button-toggle-label-content,
+::ng-deep app-search-button .mat-button-toggle-label-content .mat-button-toggle-label-content {
   width: 100%;
-  height: 38px;
+  height: 40px;
   background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 40px;
 }
 
 ::ng-deep app-search-button .arrow-button-toggle {
@@ -670,22 +715,33 @@ app-search-button {
 }
 
 ::ng-deep app-search-button .search-button {
+  position: relative;
   display: flex !important;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 38px !important;
+  height: 40px !important;
   padding: 0 !important;
   font-size: 0 !important;
+  font-weight: 0 !important;
   color: #ffffff !important;
-  background: var(--ck-primary) !important;
-  border-radius: 6px !important;
-  box-shadow: none !important;
+  background: linear-gradient(135deg, #1e4fd8 0%, #3d6bff 100%) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 2px 4px rgba(30, 79, 216, 0.22),
+    0 6px 16px rgba(30, 79, 216, 0.28) !important;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
 
   &::before {
     font-family: 'Material Icons', sans-serif;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: normal;
     line-height: 1;
     content: 'search';
@@ -694,14 +750,33 @@ app-search-button {
   }
 
   &::after {
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 600;
-    letter-spacing: 0;
+    letter-spacing: 0.3px;
     content: '查询影像';
   }
 
   &:hover {
-    background: #1a45bb !important;
+    background: linear-gradient(135deg, #1742bd 0%, #335ee6 100%) !important;
+    box-shadow:
+      0 4px 8px rgba(30, 79, 216, 0.3),
+      0 10px 22px rgba(30, 79, 216, 0.36) !important;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow:
+      0 1px 3px rgba(30, 79, 216, 0.25),
+      0 3px 8px rgba(30, 79, 216, 0.3) !important;
+  }
+
+  &:disabled {
+    color: rgba(255, 255, 255, 0.7) !important;
+    background: linear-gradient(135deg, #8fa4e0 0%, #a8b8ec 100%) !important;
+    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.1) !important;
+    cursor: not-allowed;
+    transform: none;
   }
 }
 
