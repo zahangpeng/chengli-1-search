@@ -1,0 +1,413 @@
+<div class="ck-page profile-page">
+  <header class="profile-hero">
+    <div class="profile-monogram">
+      {{ (accountName || '用').charAt(0).toUpperCase() }}
+    </div>
+    <div>
+      <h1>个人中心</h1>
+      <p>{{ accountName }}</p>
+    </div>
+    <span class="session-pill"
+      ><mat-icon>verified_user</mat-icon> 当前浏览器会话</span
+    >
+  </header>
+
+  <div class="profile-layout">
+    <nav class="profile-tabs" aria-label="个人中心导航">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          class="tab-item"
+          [class.active]="activeTab() === tab.id"
+          (click)="setTab(tab.id)"
+        >
+          <mat-icon>{{ tab.icon }}</mat-icon>
+          <span>{{ tab.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <section class="profile-content">
+      @if (activeTab() === 'basic') {
+        <div class="basic-top">
+          <section class="ck-card basic-card">
+            <h2 class="card-title">基本资料</h2>
+
+            <div class="basic-body">
+              <div class="basic-form">
+                <div class="form-row">
+                  <label for="profile-nickname"
+                    >昵称<span class="req">*</span></label
+                  >
+                  <input
+                    id="profile-nickname"
+                    class="ck-input"
+                    name="nickname"
+                    type="text"
+                    [(ngModel)]="nickname"
+                  />
+                </div>
+
+                <div class="form-row">
+                  <label for="profile-organization">单位</label>
+                  <input
+                    id="profile-organization"
+                    class="ck-input"
+                    name="organization"
+                    type="text"
+                    placeholder="填写所属单位"
+                    [(ngModel)]="organization"
+                  />
+                </div>
+
+                <div class="form-row">
+                  <label for="profile-email">联系邮箱</label>
+                  <input
+                    id="profile-email"
+                    class="ck-input"
+                    name="email"
+                    type="email"
+                    placeholder="填写联系邮箱"
+                    [(ngModel)]="email"
+                  />
+                </div>
+
+                <div class="form-row">
+                  <label for="profile-account">登录账号</label>
+                  <input
+                    id="profile-account"
+                    class="ck-input"
+                    [value]="accountName"
+                    readonly
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="card-foot">
+              @if (basicError()) {
+                <span class="form-error" role="alert">{{ basicError() }}</span>
+              }
+              @if (basicSaved()) {
+                <span class="saved-text">资料已保存</span>
+              }
+              <button
+                type="button"
+                class="ck-btn ck-btn--primary"
+                (click)="saveBasic()"
+              >
+                保存修改
+              </button>
+            </div>
+          </section>
+
+          <section class="ck-card pref-card">
+            <h2 class="card-title">通知偏好</h2>
+            <p class="card-desc">设置您希望接收的消息类型及通知渠道。</p>
+
+            <div class="pref-head">
+              <span>消息类型</span>
+              <span>站内通知</span>
+            </div>
+
+            <div class="pref-rows">
+              @for (
+                item of quickNotifications();
+                track item.key;
+                let i = $index
+              ) {
+                <div class="pref-row">
+                  <span class="row-icon">
+                    <mat-icon>{{ item.icon }}</mat-icon>
+                  </span>
+                  <span class="pref-name">{{ item.title }}</span>
+                  <button
+                    type="button"
+                    class="ck-switch"
+                    [class.on]="item.enabled"
+                    [attr.aria-pressed]="item.enabled"
+                    [attr.aria-label]="item.title"
+                    (click)="toggleQuickNotify(i)"
+                  >
+                    <span class="switch-thumb"></span>
+                  </button>
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+
+        <div class="basic-bottom">
+          <section class="ck-card security-entry">
+            <div class="entry-main">
+              <div class="entry-title">
+                <mat-icon>lock</mat-icon>
+                <span>修改密码</span>
+              </div>
+              <p>定期修改密码可提升账号安全性。</p>
+            </div>
+            <button type="button" class="ck-btn" (click)="setTab('security')">
+              修改密码
+            </button>
+          </section>
+
+          <section class="ck-card login-card">
+            <h2 class="card-title">最近登录记录</h2>
+            @if (loginHistory[0]; as record) {
+              <p class="session-text">
+                {{ record.at | date: 'yyyy-MM-dd HH:mm' }} · {{ record.device }}
+              </p>
+            } @else {
+              <p class="session-text">暂无本机登录记录，下次登录后显示。</p>
+            }
+          </section>
+        </div>
+      }
+
+      @if (activeTab() === 'security') {
+        <section class="ck-card security-summary">
+          <h2 class="card-title">当前会话</h2>
+          <dl>
+            <div>
+              <dt>登录账号</dt>
+              <dd>{{ accountName }}</dd>
+            </div>
+            <div>
+              <dt>验证方式</dt>
+              <dd>账号密码 · 本机</dd>
+            </div>
+            <div>
+              <dt>会话有效期至</dt>
+              <dd>
+                {{
+                  sessionExpiry
+                    ? (sessionExpiry | date: 'yyyy-MM-dd HH:mm')
+                    : '暂无记录'
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>密码最近更新</dt>
+              <dd>
+                {{
+                  passwordChangedAt
+                    ? (passwordChangedAt | date: 'yyyy-MM-dd HH:mm')
+                    : '暂无记录'
+                }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+        <div class="security-top">
+          <section class="ck-card pwd-card">
+            <h2 class="card-title">修改密码</h2>
+            @if (accountName) {
+              <p>账号密码由服务端管理，请联系平台管理员。</p>
+            } @else {
+              <div class="pwd-row">
+                <label for="password-current">当前密码</label>
+                <div class="input-with-icon">
+                  <input
+                    id="password-current"
+                    class="ck-input"
+                    name="currentPassword"
+                    autocomplete="current-password"
+                    [type]="showCurrent() ? 'text' : 'password'"
+                    [(ngModel)]="currentPassword"
+                  />
+                  <button
+                    type="button"
+                    class="eye-btn"
+                    [attr.aria-label]="showCurrent() ? '隐藏密码' : '显示密码'"
+                    (click)="showCurrent.set(!showCurrent())"
+                  >
+                    <mat-icon>{{
+                      showCurrent() ? 'visibility_off' : 'visibility'
+                    }}</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pwd-row">
+                <label for="password-new">新密码</label>
+                <div class="control-stack">
+                  <div class="input-with-icon">
+                    <input
+                      id="password-new"
+                      class="ck-input"
+                      name="newPassword"
+                      autocomplete="new-password"
+                      [type]="showNew() ? 'text' : 'password'"
+                      [(ngModel)]="newPassword"
+                    />
+                    <button
+                      type="button"
+                      class="eye-btn"
+                      [attr.aria-label]="showNew() ? '隐藏密码' : '显示密码'"
+                      (click)="showNew.set(!showNew())"
+                    >
+                      <mat-icon>{{
+                        showNew() ? 'visibility_off' : 'visibility'
+                      }}</mat-icon>
+                    </button>
+                  </div>
+                  <p class="field-hint">至少 6 位字符</p>
+                </div>
+              </div>
+
+              <div class="pwd-row">
+                <label for="password-confirm">确认新密码</label>
+                <div class="input-with-icon">
+                  <input
+                    id="password-confirm"
+                    class="ck-input"
+                    name="confirmPassword"
+                    autocomplete="new-password"
+                    [type]="showConfirm() ? 'text' : 'password'"
+                    [(ngModel)]="confirmPassword"
+                  />
+                  <button
+                    type="button"
+                    class="eye-btn"
+                    [attr.aria-label]="showConfirm() ? '隐藏密码' : '显示密码'"
+                    (click)="showConfirm.set(!showConfirm())"
+                  >
+                    <mat-icon>{{
+                      showConfirm() ? 'visibility_off' : 'visibility'
+                    }}</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+              @if (passwordMessage()) {
+                <p
+                  [class.form-error]="!passwordUpdated()"
+                  [class.saved-text]="passwordUpdated()"
+                  role="status"
+                >
+                  {{ passwordMessage() }}
+                </p>
+              }
+              <div class="pwd-foot">
+                <button type="button" class="ck-btn" (click)="cancelPassword()">
+                  取消
+                </button>
+                <button
+                  type="button"
+                  class="ck-btn ck-btn--primary"
+                  (click)="savePassword()"
+                >
+                  保存修改
+                </button>
+              </div>
+            }
+          </section>
+
+          <aside class="tip-card">
+            <h3 class="tip-title">
+              <mat-icon>shield</mat-icon>
+              <span>安全提示</span>
+            </h3>
+            <ul class="tip-list">
+              <li>
+                <mat-icon>lock</mat-icon>
+                <span>建议每 90 天更换一次密码，避免与其他平台重复使用。</span>
+              </li>
+              <li>
+                <mat-icon>lock</mat-icon>
+                <span>不要在公共设备上保存密码，使用后请及时退出登录。</span>
+              </li>
+              <li>
+                <mat-icon>lock</mat-icon>
+                <span
+                  >发现陌生登录记录时，请立即修改密码并联系平台管理员。</span
+                >
+              </li>
+            </ul>
+          </aside>
+        </div>
+
+        <section class="ck-card login-card security-login">
+          <h2 class="card-title">本机登录记录</h2>
+          <table class="ck-table login-table">
+            <thead>
+              <tr>
+                <th>登录时间</th>
+                <th>设备</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (record of loginHistory; track record.at) {
+                <tr>
+                  <td>{{ record.at | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+                  <td>{{ record.device }}</td>
+                  <td>
+                    <span class="status-pill">登录成功</span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3">暂无本机登录记录，下次登录后显示。</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+
+      @if (activeTab() === 'notifications') {
+        <section class="ck-card notify-card">
+          <h2 class="card-title">通知偏好</h2>
+          <p class="card-desc">选择您希望接收的通知类型，保存后立即生效。</p>
+
+          <div class="notify-list">
+            @for (item of notifyRules(); track item.key; let i = $index) {
+              <div class="notify-row">
+                <span class="row-icon">
+                  <mat-icon>{{ item.icon }}</mat-icon>
+                </span>
+                <div class="notify-text">
+                  <span class="notify-title">{{ item.title }}</span>
+                  <span class="notify-desc">{{ item.description }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="ck-switch"
+                  [class.on]="item.enabled"
+                  [attr.aria-pressed]="item.enabled"
+                  [attr.aria-label]="item.title"
+                  (click)="toggleRule(i)"
+                >
+                  <span class="switch-thumb"></span>
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="notify-foot">
+            <div class="foot-tip">
+              <mat-icon>info</mat-icon>
+              <span>关闭后将不再接收对应提醒，可随时在本页重新开启。</span>
+            </div>
+            <div class="foot-actions">
+              @if (notificationSaved()) {
+                <span class="saved-text">设置已保存</span>
+              }
+              <button type="button" class="ck-btn" (click)="restoreDefaults()">
+                恢复默认
+              </button>
+              <button
+                type="button"
+                class="ck-btn ck-btn--primary"
+                (click)="saveNotifications()"
+              >
+                保存设置
+              </button>
+            </div>
+          </div>
+        </section>
+      }
+    </section>
+  </div>
+</div>

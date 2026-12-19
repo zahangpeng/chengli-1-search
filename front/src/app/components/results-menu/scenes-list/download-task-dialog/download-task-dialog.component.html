@@ -1,0 +1,36 @@
+<div class="dtd">
+  <header class="dtd-head">
+    <span class="dtd-title">下载影像</span>
+    <button type="button" class="dtd-close" (click)="close()" aria-label="关闭">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <div class="dtd-summary">
+    <span>已选 {{ scenes.length }} 景</span>
+    <span>总大小 {{ totalBytes | readableSizeFromBytes }}</span>
+  </div>
+
+  <div class="dtd-body">
+    <p>文件保存到浏览器设置的下载位置。多景影像会合并为一个 ZIP 文件。</p>
+  </div>
+  <footer class="dtd-foot">
+    <button type="button" class="dtd-btn" (click)="close()">取消</button>
+    <button
+      type="button"
+      class="dtd-btn"
+      [disabled]="!scenes.length"
+      (click)="addToQueue()"
+    >
+      加入购物车
+    </button>
+    <button
+      type="button"
+      class="dtd-btn dtd-btn--primary"
+      [disabled]="!scenes.length"
+      (click)="download()"
+    >
+      下载到本机
+    </button>
+  </footer>
+</div>

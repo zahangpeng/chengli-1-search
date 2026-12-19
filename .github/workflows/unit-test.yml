@@ -3,6 +3,10 @@ on:
   push:
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: front
+
 jobs:
   test:
     timeout-minutes: 60

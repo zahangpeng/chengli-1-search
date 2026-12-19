@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: front
+
 jobs:
   eslint:
     runs-on: ubuntu-latest
@@ -15,8 +19,9 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version-file: .nvmrc
+          node-version-file: front/.nvmrc
           cache: npm
+          cache-dependency-path: front/package-lock.json
 
       - run: npm ci
 

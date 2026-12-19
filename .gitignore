@@ -3,6 +3,20 @@
 *.ts.*
 .env
 # compiled output
+/front/dist/
+/front/tmp/
+/front/out-tsc/
+/front/node_modules/
+/front/.angular/
+/front/.sass-cache/
+/front/coverage/
+/front/.idea/
+/front/typings/
+/front/test-results/
+/front/playwright-report/
+/front/blob-report/
+/behind/**/__pycache__/
+/behind/*.sqlite3*
 /dist
 /tmp
 /out-tsc
@@ -62,6 +76,7 @@ playwright/
 
 # End to end snapshots
 # Non-ci
-e2e/**/*.png
+front/e2e/**/*.png
+!front/e2e/assets/test_tile.png
 # CI
-!e2e/**/*-linux.png
+!front/e2e/**/*-linux.png

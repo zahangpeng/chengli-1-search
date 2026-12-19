@@ -1,0 +1,24 @@
+.map-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 5px 10px;
+}
+.coordinates {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #14283c;
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.coordinates span {
+  white-space: nowrap;
+}
+.reserved-scale-line {
+  display: flex;
+  min-width: 104px;
+}

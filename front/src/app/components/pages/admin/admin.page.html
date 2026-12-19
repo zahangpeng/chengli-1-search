@@ -1,0 +1,104 @@
+<main class="admin-page">
+  <header>
+    <div>
+      <h1>影像管理</h1>
+      <p>管理成理一号影像的免费下载权限。</p>
+    </div>
+    <button
+      type="button"
+      (click)="reload()"
+      [disabled]="loading() || !!saving()"
+    >
+      刷新目录
+    </button>
+    <button
+      type="button"
+      (click)="uploadOpen.set(!uploadOpen())"
+      [disabled]="uploading()"
+    >
+      {{ uploadOpen() ? '收起上传' : '加入影像' }}
+    </button>
+  </header>
+  @if (uploadOpen()) {
+    <form class="announcement-form" (ngSubmit)="upload()">
+      <label for="sar-tiff"
+        >GeoTIFF（EPSG:3857 或 EPSG:4326，最大 512 MB）</label
+      >
+      <input
+        id="sar-tiff"
+        type="file"
+        accept=".tif,.tiff,image/tiff"
+        (change)="chooseFile($event)"
+        required
+      />
+      <label for="sar-id">影像编号（字母、数字、连字符或下划线）</label>
+      <input
+        id="sar-id"
+        name="sceneId"
+        [(ngModel)]="uploadId"
+        maxlength="128"
+        required
+      />
+      <label for="sar-date">成像日期</label>
+      <input
+        id="sar-date"
+        name="imageDate"
+        type="date"
+        [(ngModel)]="uploadDate"
+        required
+      />
+      <label
+        ><input
+          name="freeDownload"
+          type="checkbox"
+          [(ngModel)]="uploadPublic"
+        />
+        开放免费下载</label
+      >
+      <button
+        class="publish"
+        type="submit"
+        [disabled]="
+          uploading() || !uploadFile || !uploadId.trim() || !uploadDate
+        "
+      >
+        {{ uploading() ? '正在上传并入库…' : '上传并入库' }}
+      </button>
+    </form>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+  <section aria-label="影像下载权限">
+    @for (scene of scenes(); track scene.pid) {
+      <article>
+        <img [src]="scene.b" alt="" loading="lazy" />
+        <div>
+          <h2>{{ scene.pid }}</h2>
+          <p>{{ scene.st }} · {{ scene.s.toFixed(2) }} MB</p>
+        </div>
+        <span class="badge" [class.available]="scene.freeDownload">{{
+          scene.freeDownload ? '免费下载' : '需申请'
+        }}</span>
+        <button
+          type="button"
+          [disabled]="loading() || !!saving()"
+          (click)="change(scene)"
+        >
+          {{
+            saving() === scene.pid
+              ? '保存中…'
+              : scene.freeDownload
+                ? '关闭免费下载'
+                : '开放免费下载'
+          }}
+        </button>
+      </article>
+    } @empty {
+      <p class="empty">{{ loading() ? '正在加载影像…' : '暂无影像' }}</p>
+    }
+  </section>
+</main>

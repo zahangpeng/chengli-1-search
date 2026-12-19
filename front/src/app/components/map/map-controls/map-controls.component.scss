@@ -1,0 +1,256 @@
+@use "asf-theme-variables" as *;
+
+.icon-bar--layout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+
+.map-view-button--layout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  place-content: stretch flex-start;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.position {
+  top: 20px;
+  z-index: 998;
+  width: 100%;
+  height: 100%;
+  margin-left: 0;
+}
+
+.icon-bar {
+  width: fit-content;
+  height: 45px !important;
+  max-height: 45px !important;
+  padding: 0 6px 4px;
+  pointer-events: auto;
+  background-color: #ffffff;
+  border: 1px solid #e6e9f0;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgb(29 40 72 / 10%);
+}
+
+.ribbon-info-top {
+  color: #5b6475;
+  background-color: transparent;
+}
+
+label {
+  font-size: 11px;
+  color: #7b8496;
+}
+
+.lat-lon {
+  padding-left: 10px;
+  margin-top: 0;
+  font-size: 12px;
+  color: #7b8496;
+  background-color: transparent;
+}
+
+.lat-lon-data {
+  margin-left: 8px;
+}
+
+.group-margin {
+  margin-right: 0;
+  margin-left: 6px;
+}
+
+.control-icon {
+  @include md-icon-size($asf-ribbon-icon-size);
+
+  color: #3d4659;
+}
+
+.button-group {
+  margin: 0 3px 3px 1px;
+  pointer-events: auto;
+}
+
+.button-group-label {
+  text-align: center;
+  white-space: nowrap;
+
+  @include themify($themes) {
+    color: themed('dark-secondary-text');
+  }
+}
+
+.move-handle-div {
+  @include themify($themes) {
+    background-color: themed('primary-light');
+  }
+
+  cursor: move;
+}
+
+/* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version. */
+.control-mat-button-toggle {
+  @include themify($themes) {
+    background: themed('background-white');
+  }
+}
+
+.move-handle {
+  @include themify($themes) {
+    color: themed('primary-dark');
+  }
+
+  width: 24px;
+  height: 24px;
+  margin-top: 16px;
+  margin-right: 7px;
+  margin-left: 7px;
+  cursor: move;
+}
+
+.move-handle-bottom {
+  @include themify($themes) {
+    background-color: themed('primary');
+  }
+
+  height: 14px;
+  margin-top: 1px;
+}
+
+.slim-line {
+  height: 0;
+}
+
+.zoom-buttons {
+  margin-left: 5px;
+}
+
+.opacity-slider-button {
+  @include themify($themes) {
+    color: themed('dark-primary-text');
+    background: themed('background-white');
+  }
+
+  width: 18px !important;
+  min-width: 53px !important;
+  height: 27px !important;
+  padding: 0 0 0 3px;
+  margin: 0 0 5px;
+  font-size: 14px !important;
+  text-align: center;
+  border: solid 1px rgb(0 0 0 / 12%);
+  border-radius: 4px !important;
+}
+
+.opacity-slider-title {
+  @include themify($themes) {
+    color: themed('primary');
+  }
+
+  font-size: small;
+  text-align: center;
+}
+
+.bottom-right {
+  @include themify($themes) {
+    color: themed('primary');
+  }
+
+  position: absolute;
+  right: -8px;
+  bottom: -9px;
+  transform: rotate(-45deg);
+}
+
+/* TODO(mdc-migration): The following rule targets internal classes of menu that may no longer apply for the MDC version. */
+::ng-deep .opacity-slider-mat-menu {
+  padding: 15px 20px 0;
+}
+
+.opacity-slider {
+  width: 275px;
+}
+
+.opacity-button-text {
+  display: inline-block;
+  align-content: center;
+  width: 40px;
+  text-align: center;
+}
+
+.tool-bar-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin-top: 6px;
+  margin-left: 8px;
+  color: #3d4659;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #e6e9f0;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgb(29 40 72 / 12%);
+
+  &:hover {
+    color: #2f54eb;
+    background: #f3f6fc;
+  }
+
+  .mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+.tool-bar-control-bottom {
+  display: none;
+}
+
+.visible-toggle {
+  // transition: all 1.2s ease-in-out;
+}
+
+// 外层只负责布局，背景/边框/圆角交给内层 .tool-bar-common，避免左侧出现双重圆角
+.icon-bar.icon-bar--shell {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.tool-bar-common {
+  margin-left: 0;
+
+  &.spread-buttons {
+    justify-content: space-between;
+    width: auto;
+
+    > * {
+      flex: none;
+    }
+  }
+}
+
+/* TODO(mdc-migration): The following rule targets internal classes of slider that may no longer apply for the MDC version. */
+::ng-deep .mat-mdc-slider.mat-slider-horizontal {
+  height: 28px;
+}
+
+/* TODO(mdc-migration): The following rule targets internal classes of slider that may no longer apply for the MDC version. */
+::ng-deep .mat-mdc-slider.mat-slider-horizontal .mat-slider-wrapper {
+  top: 50%;
+}
+
+.toolbar-collpased {
+  width: 18%;
+}

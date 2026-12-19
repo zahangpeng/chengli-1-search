@@ -1,0 +1,161 @@
+<main class="cart-shell">
+  <div class="cart-page">
+    <header class="page-header">
+      <div>
+        <h1>购物车</h1>
+        <p>{{ items().length }} 景成理一号影像</p>
+      </div>
+      <button class="button" type="button" (click)="returnToSearch.emit()">
+        <mat-icon>arrow_back</mat-icon> 返回数据检索
+      </button>
+    </header>
+
+    @if (items().length) {
+      <div class="cart-layout">
+        <section aria-label="已加入的影像" class="items">
+          @if (permissions().status === 'loading') {
+            <p class="permission-notice" role="status">正在核对下载权限…</p>
+          } @else if (permissions().status === 'error') {
+            <p class="permission-notice" role="status">
+              暂时无法核对下载权限。
+              <button
+                class="text-button"
+                type="button"
+                (click)="refreshPermissions()"
+              >
+                重试
+              </button>
+            </p>
+          }
+          <div class="selection-bar">
+            <label>
+              <input
+                type="checkbox"
+                [checked]="
+                  available().length > 0 &&
+                  selected().length === available().length
+                "
+                [indeterminate]="
+                  selected().length > 0 &&
+                  selected().length < available().length
+                "
+                [disabled]="!available().length"
+                (change)="selectAll($any($event.target).checked)"
+              />
+              全选可下载影像
+            </label>
+            <button
+              class="text-button"
+              type="button"
+              [disabled]="!selected().length"
+              (click)="removeSelected()"
+            >
+              移除所选
+            </button>
+          </div>
+          @for (item of items(); track item.id) {
+            <article class="item">
+              <input
+                type="checkbox"
+                [checked]="selected().includes(item)"
+                [disabled]="!canDownload(item)"
+                (change)="setChecked(item.id, $any($event.target).checked)"
+                [attr.aria-label]="'选择 ' + item.name"
+              />
+              <img
+                [src]="
+                  item.thumbnail || item.browses?.[0] || '/assets/no-thumb.png'
+                "
+                alt=""
+                loading="lazy"
+              />
+              <div class="item-info">
+                <h2>{{ item.name || item.id }}</h2>
+                <p>
+                  {{ imageDate(item) }}
+                  <span>·</span> {{ item.productTypeDisplay || 'SAR GeoTIFF' }}
+                  <span>·</span>
+                  {{ item.bytes | readableSizeFromBytes }}
+                </p>
+                <p class="file-name">{{ item.file || item.id + '.tif' }}</p>
+                @if (permissions().entries.get(item.id) === false) {
+                  <p class="application-hint">需申请下载。审批通过后可下载。</p>
+                } @else if (
+                  permissions().status === 'ready' && !canDownload(item)
+                ) {
+                  <p>此影像当前无法下载。</p>
+                }
+              </div>
+              <div class="item-actions">
+                @if (permissions().entries.get(item.id) === false) {
+                  <button
+                    class="text-button"
+                    type="button"
+                    (click)="requestDownload(item)"
+                  >
+                    申请下载
+                  </button>
+                }
+                @if (canDownload(item)) {
+                  <button
+                    class="text-button"
+                    type="button"
+                    [disabled]="!canDownload(item)"
+                    (click)="download([item])"
+                    [attr.aria-label]="'下载 ' + item.name"
+                  >
+                    下载
+                  </button>
+                }
+                <button
+                  class="text-button remove"
+                  type="button"
+                  (click)="remove(item)"
+                  [attr.aria-label]="'移除 ' + item.name"
+                >
+                  移除
+                </button>
+              </div>
+            </article>
+          }
+        </section>
+        <aside class="summary" aria-label="下载汇总">
+          <h2>下载汇总</h2>
+          <dl>
+            <dt>已选影像</dt>
+            <dd>{{ selected().length }} 景</dd>
+            <dt>文件大小</dt>
+            <dd>{{ selectedBytes() | readableSizeFromBytes }}</dd>
+          </dl>
+          <button
+            class="button primary"
+            type="button"
+            [disabled]="!selected().length"
+            (click)="download(selected())"
+          >
+            <mat-icon>download</mat-icon> 下载到本机
+          </button>
+          @if (restrictedCount()) {
+            <p class="application-hint">
+              {{ restrictedCount() }} 景需要申请下载，未计入已选影像。
+            </p>
+          }
+          <p>单景保存为 TIFF，多景打包为 ZIP。下载进度由浏览器显示。</p>
+        </aside>
+      </div>
+    } @else {
+      <div class="empty">
+        <mat-icon>shopping_cart</mat-icon>
+        <h2>购物车还没有影像</h2>
+        <p>在检索结果中选择影像，再加入购物车。</p>
+        <button
+          class="button primary"
+          type="button"
+          (click)="returnToSearch.emit()"
+        >
+          去检索
+        </button>
+      </div>
+    }
+  </div>
+</main>

@@ -37,6 +37,7 @@ runs:
         aws sts get-caller-identity
 
     - name: Install dependencies
+      working-directory: front
       shell: bash
       run: |
         cp src/app/services/envs/env-${{ inputs.maturity }}.ts src/app/services/env.ts
@@ -44,11 +45,13 @@ runs:
         npm install
 
     - name: Angular Build
+      working-directory: front
       shell: bash
       run: |
         npm run build
 
     - name: Deploy to AWS
+      working-directory: front
       shell: bash
       run: |
         cd dist/search-ui/browser

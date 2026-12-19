@@ -1,0 +1,123 @@
+@use "@angular/material" as mat;
+@use "asf-theme-variables" as *;
+
+$config: mat.m2-define-legacy-typography-config();
+
+.max-results-spacing {
+  align-self: flex-start;
+  margin-right: 10px;
+}
+
+.position-right {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 2px 5px;
+  margin: 0 14px 0 0;
+
+  &--filler {
+    @extend .position-right;
+
+    z-index: auto;
+    margin: 0;
+  }
+}
+
+.position-left {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 998;
+  padding: 2px 5px;
+  margin: 0;
+}
+
+.attribute-box {
+  @include themify($themes) {
+    color: themed('dark-primary-text');
+    background-color: themed('primary-light');
+    border-color: themed('primary-light');
+  }
+
+  font-size: 13px;
+  font-weight: 400;
+  border-style: solid;
+  border-width: 1px 0 0 1px;
+}
+
+.lon-lat {
+  margin-right: 5px;
+}
+
+.lat-margin {
+  margin-right: 12px;
+}
+
+.text-spacing {
+  margin: 0 5px;
+}
+
+a {
+  @include themify($themes) {
+    color: themed('dark-secondary-text');
+  }
+
+  text-decoration: none;
+}
+
+.bottom-search-bar {
+  position: absolute;
+  bottom: 0;
+  z-index: 999;
+  width: 100%;
+  height: 65px;
+}
+
+.bar-layout {
+  @include themify($themes) {
+    color: themed('dark-secondary-text');
+    background-color: themed('primary-light');
+    border-top: 1px solid themed('primary-dark');
+  }
+
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: row;
+  justify-content: flex-end;
+  height: 100%;
+  padding: 10px;
+}
+
+.toggle-button-position {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toggle-button {
+  @include themify($themes) {
+    color: themed('dark-secondary-text');
+    background-color: themed('primary-light');
+    border-bottom-color: lighten(themed('primary-light'),10%);
+  }
+
+  font-family: Roboto, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  pointer-events: auto;
+  border-bottom-style: solid;
+  border-bottom-width: 1px;
+}
+
+.bar {
+  @include themify($themes) {
+    background: themed('primary-light');
+  }
+
+  position: absolute;
+  bottom: 0;
+  z-index: 997;
+  width: 100%;
+  height: 24px;
+}

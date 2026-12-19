@@ -1,0 +1,286 @@
+@if (!isAuthenticated() && !checkingSession()) {
+  <app-login (onSuccess)="onLoginSuccess($event)"></app-login>
+}
+
+<div class="app-shell" [class.app-mobile]="breakpoint === breakpoints.MOBILE">
+  <header class="topbar">
+    <div class="topbar-left">
+      <img
+        class="brand-logo"
+        src="/assets/branding/chengli-1-logo-v1.png"
+        alt="成理一号"
+      />
+      <div class="brand-titles">
+        <span class="brand-name">{{ platform.name }}</span>
+        <span class="brand-sub">{{
+          isAdmin() ? '管理后台' : platform.fullName
+        }}</span>
+      </div>
+    </div>
+
+    <nav class="topbar-nav">
+      @if (isAdmin()) {
+        <button
+          type="button"
+          class="topbar-nav-item"
+          [class.active]="activeView() === 'admin'"
+          (click)="onNavigate('admin')"
+        >
+          影像管理
+        </button>
+        <button
+          type="button"
+          class="topbar-nav-item"
+          [class.active]="activeView() === 'announcements'"
+          (click)="onNavigate('announcements')"
+        >
+          公告发布
+        </button>
+        <button
+          type="button"
+          class="topbar-nav-item"
+          [class.active]="activeView() === 'admin-requests'"
+          (click)="onNavigate('admin-requests')"
+        >
+          下载审批
+        </button>
+      } @else {
+        @for (item of navItems; track item.view) {
+          <button
+            type="button"
+            class="topbar-nav-item"
+            [class.active]="activeView() === item.view"
+            (click)="onNavigate(item.view)"
+          >
+            <span>{{ item.label }}</span>
+          </button>
+        }
+      }
+    </nav>
+
+    <div class="topbar-right">
+      <span class="topbar-org">成都理工大学</span>
+      <span class="topbar-divider" aria-hidden="true"></span>
+
+      @if (!isAdmin()) {
+        <button
+          type="button"
+          class="topbar-icon"
+          [attr.title]="'NOTIFICATIONS' | translate"
+          [attr.aria-label]="'NOTIFICATIONS' | translate"
+          (click)="onNavigate('messages')"
+        >
+          <mat-icon
+            [matBadge]="(unreadCount$ | async) || 0"
+            matBadgeColor="accent"
+            matBadgePosition="above after"
+            matBadgeOverlap="true"
+            matBadgeSize="small"
+            [matBadgeHidden]="((unreadCount$ | async) || 0) === 0"
+            >notifications_none</mat-icon
+          >
+        </button>
+
+        <button
+          type="button"
+          class="topbar-icon"
+          title="购物车"
+          aria-label="购物车"
+          [attr.aria-current]="activeView() === 'cart' ? 'page' : null"
+          (click)="onNavigate('cart')"
+        >
+          <mat-icon
+            [matBadge]="(queuedProducts$ | async)?.length || 0"
+            [matBadgeHidden]="!(queuedProducts$ | async)?.length"
+            >shopping_cart</mat-icon
+          >
+        </button>
+      }
+
+      <button type="button" class="topbar-user" [matMenuTriggerFor]="userMenu">
+        <span class="user-avatar">{{ displayName().charAt(0) }}</span>
+        <span class="user-name">{{ displayName() }}</span>
+        <mat-icon>expand_more</mat-icon>
+      </button>
+
+      <mat-menu #userMenu="matMenu" class="account-menu" xPosition="before">
+        <div class="account-menu-header">
+          <span class="account-menu-avatar">{{
+            displayName().charAt(0).toUpperCase()
+          }}</span>
+          <strong>{{ displayName() }}</strong>
+        </div>
+        @if (isAdmin()) {
+          <button mat-menu-item (click)="onNavigate('admin')">
+            <mat-icon>admin_panel_settings</mat-icon><span>影像管理</span>
+          </button>
+          <button mat-menu-item (click)="onNavigate('announcements')">
+            <mat-icon>campaign</mat-icon><span>公告发布</span>
+          </button>
+        } @else {
+          <button mat-menu-item (click)="onNavigate('profile')">
+            <mat-icon>person_outline</mat-icon>
+            <span>个人中心</span>
+          </button>
+          <button mat-menu-item (click)="onNavigate('messages')">
+            <mat-icon>notifications_none</mat-icon>
+            <span>消息中心</span>
+          </button>
+        }
+        <button mat-menu-item class="account-menu-logout" (click)="onLogout()">
+          <mat-icon>logout</mat-icon>
+          <span>退出登录</span>
+        </button>
+      </mat-menu>
+    </div>
+  </header>
+
+  <div class="app-content">
+    <div
+      class="search-view"
+      [class.search-view--hidden]="activeView() !== 'search'"
+    >
+      @if (activeView() === 'search') {
+        <aside class="app-rail">
+          <button
+            type="button"
+            class="rail-item active"
+            (click)="onNavigate('search')"
+          >
+            <mat-icon>search</mat-icon>
+            <span>查询</span>
+          </button>
+          <button
+            type="button"
+            class="rail-item"
+            (click)="onNavigate('favorites')"
+          >
+            <mat-icon>star_border</mat-icon>
+            <span>收藏</span>
+          </button>
+          <button
+            type="button"
+            class="rail-item"
+            (click)="onNavigate('history')"
+          >
+            <mat-icon>history</mat-icon>
+            <span>历史</span>
+          </button>
+          <button
+            type="button"
+            class="rail-item"
+            (click)="onNavigate('downloads')"
+          >
+            <mat-icon>assignment</mat-icon>
+            <span>任务</span>
+          </button>
+          <button
+            type="button"
+            class="rail-item rail-item--bottom"
+            (click)="onNavigate('profile')"
+          >
+            <mat-icon>settings</mat-icon>
+            <span>设置</span>
+          </button>
+        </aside>
+      }
+
+      <mat-sidenav-container
+        class="container"
+        (backdropClick)="onCloseSidebar()"
+      >
+        <mat-sidenav
+          [ngClass]="{
+            'app-sidenav-mobile': breakpoint <= breakpoints.SMALL,
+            'app-sidenav': breakpoint > breakpoints.SMALL,
+          }"
+          #sidenav
+        >
+          <app-sidebar></app-sidebar>
+        </mat-sidenav>
+
+        <mat-sidenav-content>
+          <div class="search-layout">
+            <aside class="search-panel">
+              <app-header [isLoading]="isLoading$ | async"> </app-header>
+            </aside>
+
+            <main class="map-area">
+              <app-map (loadUrlState)="onLoadUrlState()"> </app-map>
+              @if (isResultsMenuOpen$ | async) {
+                <app-sar-catalog></app-sar-catalog>
+              }
+
+              @if (
+                (isResultsMenuOpen$ | async) !== true &&
+                ((numberOfScenes$ | async) || 0) > 0
+              ) {
+                <div class="results-pill">
+                  <span
+                    >检索结果 <b>{{ numberOfScenes$ | async }}</b> 景</span
+                  >
+                  <button
+                    type="button"
+                    class="results-pill-btn"
+                    (click)="onOpenResultsMenu()"
+                  >
+                    展开结果 <mat-icon>chevron_right</mat-icon>
+                  </button>
+                </div>
+              }
+            </main>
+          </div>
+        </mat-sidenav-content>
+      </mat-sidenav-container>
+    </div>
+
+    @switch (activeView()) {
+      @case ('requests') {
+        <app-download-requests></app-download-requests>
+      }
+      @case ('admin-requests') {
+        @if (isAdmin()) {
+          <app-download-requests [admin]="true"></app-download-requests>
+        }
+      }
+      @case ('announcements') {
+        @if (isAdmin()) {
+          <app-announcement-admin></app-announcement-admin>
+        }
+      }
+      @case ('admin') {
+        @if (isAdmin()) {
+          <app-admin-page></app-admin-page>
+        }
+      }
+      @case ('subscriptions') {
+        <app-subscriptions-page></app-subscriptions-page>
+      }
+      @case ('cart') {
+        <app-cart-page (returnToSearch)="onNavigate('search')"></app-cart-page>
+      }
+      @case ('downloads') {
+        <app-download-center-page
+          (openCart)="onNavigate('cart')"
+        ></app-download-center-page>
+      }
+      @case ('favorites') {
+        <app-favorites-page [tab]="'favorites'"></app-favorites-page>
+      }
+      @case ('history') {
+        <app-favorites-page [tab]="'history'"></app-favorites-page>
+      }
+      @case ('messages') {
+        <app-message-center-page
+          (goToSearch)="onNavigate('search')"
+        ></app-message-center-page>
+      }
+      @case ('profile') {
+        <app-profile-page [account]="sessionEmail()"></app-profile-page>
+      }
+      @case ('help') {
+        <app-help-center-page></app-help-center-page>
+      }
+    }
+  </div>
+</div>

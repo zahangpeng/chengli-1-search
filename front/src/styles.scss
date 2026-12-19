@@ -1,0 +1,546 @@
+@use "@angular/material" as mat;
+@use "./styles/asf-theme" as *;
+@use "ngx-toastr/toastr";
+@use "./styles/global/material";
+@use "./styles/global/targeted";
+@use "./styles/global/noui";
+@use "./styles/global/toast";
+@use "./styles/global/timeseries";
+@use "./styles/global/shortcuts";
+@import "prismjs/themes/prism-solarizedlight.css";
+@import '@fontsource/roboto/300.css';
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+
+$theme-map: null;
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
+app-root {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+// 登录页“找回密码 / 申请账号”弹窗去掉 Material 默认留白
+.chengli-account-dialog {
+  .mat-mdc-dialog-container,
+  .mat-dialog-container {
+    padding: 0;
+  }
+
+  .mdc-dialog__surface {
+    border-radius: 16px;
+  }
+}
+
+// 全局 dialog surface：统一圆角、阴影、无边框
+.mat-mdc-dialog-panel {
+  .mat-mdc-dialog-surface,
+  .mdc-dialog__surface,
+  .mat-mdc-dialog-container {
+    border-radius: 12px !important;
+    border: none !important;
+    box-shadow:
+      0 1px 2px rgba(16, 24, 40, 0.06),
+      0 12px 32px rgba(16, 24, 40, 0.14) !important;
+  }
+
+  .mat-mdc-dialog-container,
+  .mat-dialog-container {
+    padding: 0 !important;
+  }
+}
+
+* {
+  font-family: Roboto, sans-serif;
+  letter-spacing: normal;
+}
+
+#dlQueueDialog {
+  // USED ONCE in app.component.ts
+  @include themify_non_host($themes) {
+    // background-color: themed('primary-light') !important;
+  }
+
+  position: relative;
+  width: 80vw;
+  min-width: 350px;
+  height: 86vh;
+  min-height: 500px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  resize: both;
+}
+
+#processingQueueDialog {
+  // USED ONCE in app.component.ts
+  @include themify_non_host($themes) {
+    // background-color: themed('primary-light');
+  }
+
+  position: relative;
+  width: 80vw;
+  min-width: 360px;
+  height: 86vh;
+  min-height: 600px;
+  padding: 0 0 10px !important;
+  padding-right: 0 !important;
+  margin: 0;
+  overflow: hidden;
+  resize: both;
+
+  // 标题 / 内容 / 底部操作栏三段式 flex，避免内容被操作栏压住
+  .mat-mdc-dialog-surface,
+  .mdc-dialog__surface {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+#downloadsDialog {
+  position: relative;
+  width: 80vw;
+  min-width: 350px;
+  height: 86vh;
+  min-height: 500px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  resize: both;
+}
+
+#notificationDialog {
+  position: relative;
+  width: 80vw;
+  min-width: 350px;
+  height: 86vh;
+  min-height: 500px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  resize: both;
+}
+
+#preferencesDialog {
+  width: 80vw;
+  min-width: 350px;
+  max-width: 100vw;
+  min-height: 500px;
+  max-height: 100vh;
+}
+
+$d-height: 550px;
+
+#ConfirmProcess {
+  @include themify_non_host($themes) {
+    background: themed('primary-light') !important;
+  }
+
+  height: $d-height !important;
+  max-height: $d-height !important;
+  overflow: hidden;
+  resize: none;
+}
+
+// AOI 上传弹窗
+// 注意：dialog 内容挂在 CDK overlay（document.body）下，组件内的 :deep()/::ng-deep 不可靠，
+// 所以所有布局修复统一放在这里覆盖。
+.aoi-filter-dialog {
+  // 1) 限制弹窗总高度，避免超出视口导致标题被裁掉
+  .mat-mdc-dialog-surface,
+  .mdc-dialog__surface {
+    max-height: 90vh !important;
+    overflow: hidden !important;
+  }
+
+  .mat-mdc-dialog-container,
+  .mat-dialog-container {
+    max-height: 90vh !important;
+    height: auto !important;
+  }
+
+  // 内容超长时只让内部滚动，标题和底部按钮始终可见
+  .mat-mdc-dialog-content,
+  .mat-dialog-content {
+    max-height: calc(90vh - 150px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  // 2) app-aoi-filter 是自定义元素（header 里被设成 flex），必须按块级参与布局
+  app-aoi-filter {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  // header.component.scss 把 .breadcrumb-filter 写成了下拉浮层（absolute + 60vh + 滚动），
+  // 在弹窗里必须还原成普通文档流元素，否则不占高度、内容被压扁
+  .breadcrumb-filter {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  // 弹窗内选项卡已直接展开，隐藏下拉箭头
+  .additional-aoi-toggle {
+    display: none !important;
+  }
+
+  // 3) 上传文件区铺满弹窗宽度
+  app-file-upload-dialog {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .dialog-inner {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  // 原 .file-upload-target--layout 是 grid + place-content: center，
+  // 在弹窗里会把拖放框收缩成 160px 宽，这里改成块级铺满
+  .file-upload--layout,
+  .container {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .file-upload-target--layout {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    margin-top: 0 !important;
+  }
+
+  .drop-file-area {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+.mat-mdc-menu-panel.account-menu {
+  width: 216px;
+  margin-top: 8px;
+  border: 1px solid #e0e9ef;
+  border-radius: 12px !important;
+  background: white;
+  box-shadow: 0 12px 36px #14283c26;
+
+  .mat-mdc-menu-content {
+    display: grid;
+    gap: 3px;
+    padding: 7px;
+  }
+
+  .account-menu-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 9px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #e8eef1;
+    color: #163247;
+  }
+
+  .account-menu-avatar {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e0f1ed;
+    color: #00665e;
+  }
+
+  .mat-mdc-menu-item {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #27465b;
+
+    .mat-icon {
+      width: 18px;
+      height: 18px;
+      margin-right: 10px;
+      font-size: 18px;
+      color: inherit;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: #edf6f4;
+      color: #00665e;
+    }
+  }
+
+  .account-menu-logout {
+    color: #9b4f47;
+
+    &:hover,
+    &:focus-visible {
+      background: #fff2ef;
+      color: #963d33;
+    }
+  }
+}
+
+// 坐标输入弹窗：内容固定铺开，不出现滚动条
+.coordinate-dialog {
+  .mat-mdc-dialog-surface,
+  .mdc-dialog__surface {
+    max-height: 90vh !important;
+    overflow: hidden !important;
+  }
+
+  .mat-mdc-dialog-container,
+  .mat-dialog-container {
+    max-height: 90vh !important;
+    height: auto !important;
+  }
+
+  .mat-mdc-dialog-content,
+  .mat-dialog-content {
+    max-height: calc(90vh - 140px) !important;
+    overflow: hidden !important;
+  }
+}
+
+// 全局设计令牌
+:root {
+  --ck-navy: #0b1b3f;
+  --ck-primary: #1e4fd8;
+  --ck-bg: #f5f7fb;
+  --ck-border: #e6eaf2;
+  --ck-text: #1b2436;
+  --ck-text-2: #5a6785;
+  --ck-text-3: #8a94ab;
+  --ck-success: #1f9d55;
+  --ck-warning: #d97706;
+  --ck-danger: #dc2626;
+  --ck-radius: 12px;
+  --ck-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
+}
+
+.ck-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--ck-bg);
+  box-sizing: border-box;
+}
+
+.ck-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ck-page-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  color: var(--ck-text);
+}
+
+.ck-card {
+  background: #fff;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius);
+  box-shadow: var(--ck-shadow);
+}
+
+.ck-section-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ck-text);
+}
+
+.ck-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ck-text);
+  white-space: nowrap;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid var(--ck-border);
+  border-radius: 8px !important;
+
+  &:hover {
+    background: #f7f9fc;
+  }
+}
+
+.ck-btn--primary {
+  color: #fff;
+  background: var(--ck-primary);
+  border-color: var(--ck-primary);
+
+  &:hover {
+    background: #1a45c0;
+  }
+}
+
+.ck-btn--ghost {
+  color: var(--ck-text-2);
+  background: transparent;
+  border-color: transparent;
+}
+
+.ck-btn--sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.ck-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ck-text-2);
+  background: #eef2f8;
+  border-radius: 999px;
+}
+
+.ck-chip--success {
+  color: var(--ck-success);
+  background: #e7f6ec;
+}
+
+.ck-chip--warning {
+  color: var(--ck-warning);
+  background: #fdf3e3;
+}
+
+.ck-chip--danger {
+  color: var(--ck-danger);
+  background: #fdecec;
+}
+
+.ck-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ck-text-2);
+  background: #eef2f8;
+  border-radius: 9px;
+}
+
+.ck-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  font-size: 13px;
+  color: var(--ck-text);
+  background: #fff;
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: var(--ck-primary);
+    box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+  }
+}
+
+.ck-table {
+  width: 100%;
+  font-size: 12.5px;
+  border-collapse: collapse;
+
+  th {
+    padding: 10px 12px;
+    font-weight: 500;
+    color: var(--ck-text-3);
+    text-align: left;
+    white-space: nowrap;
+    background: #fafbfd;
+    border-bottom: 1px solid var(--ck-border);
+  }
+
+  td {
+    padding: 11px 12px;
+    color: var(--ck-text);
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f3f8;
+  }
+
+  tbody tr:hover {
+    background: #fafbfd;
+  }
+}
+
+.ck-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 0;
+  font-size: 13px;
+  color: var(--ck-text-3);
+}
+
+/* 影像详情弹窗：去除 Material 默认内边距、保留圆角 */
+.scene-info-dialog {
+  .mdc-dialog__surface {
+    padding: 0 !important;
+    overflow: hidden;
+    border-radius: 14px !important;
+  }
+
+  .mdc-dialog__content {
+    padding: 0 !important;
+  }
+}
+
+
+

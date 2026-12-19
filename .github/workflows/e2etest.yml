@@ -6,6 +6,10 @@ on:
       - prod
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: front
+
 jobs:
   test:
     timeout-minutes: 60
@@ -39,7 +43,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: blob-report-${{ matrix.shardIndex }}
-          path: blob-report
+          path: front/blob-report
           retention-days: 30
   merge-reports:
     if: ${{ !cancelled() }}
@@ -57,7 +61,7 @@ jobs:
       - name: Download blob reports from GitHub Actions Artifacts
         uses: actions/download-artifact@v8
         with:
-          path: all-blob-reports
+          path: front/all-blob-reports
           pattern: blob-report-*
           merge-multiple: true
 
@@ -68,5 +72,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: html-report--attempt-${{ github.run_attempt }}
-          path: playwright-report
+          path: front/playwright-report
           retention-days: 14

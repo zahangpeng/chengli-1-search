@@ -10,16 +10,19 @@ phases:
       - npm install -g @angular/cli@20.3.10
   pre_build:
     commands:
+      - cd "$CODEBUILD_SRC_DIR/front"
       - cp src/app/services/envs/env-${MATURITY}.ts src/app/services/env.ts
       - npm install
       - echo "{\"hash\":\"$CODEBUILD_RESOLVED_SOURCE_VERSION\"}" > src/assets/commit-hash.json
   build:
     commands:
+      - cd "$CODEBUILD_SRC_DIR/front"
       - ng build --configuration production
   post_build:
     commands:
+      - cd "$CODEBUILD_SRC_DIR/front"
       - cd dist/${APPLICATION}/browser
       - aws s3 sync . "s3://${S3_BUCKET}"
-      - cd ../../..
+      - cd "$CODEBUILD_SRC_DIR"
       - chmod +x ./invalidate-cf.sh
       - . ./invalidate-cf.sh ${CDN_ID}

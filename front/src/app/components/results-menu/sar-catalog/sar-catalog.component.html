@@ -1,0 +1,231 @@
+<section class="catalog" aria-label="影像目录">
+  <div
+    class="catalog-resize"
+    role="separator"
+    tabindex="0"
+    aria-label="调整影像弹窗高度"
+    aria-orientation="horizontal"
+    [attr.aria-valuemin]="minPanelHeight"
+    [attr.aria-valuemax]="maxPanelHeight"
+    [attr.aria-valuenow]="panelHeight()"
+    title="上下拖动调整影像弹窗高度"
+    (pointerdown)="startPanelResize($event)"
+    (pointermove)="resizePanel($event)"
+    (lostpointercapture)="endPanelResize($event)"
+    (keydown)="resizePanelWithKey($event)"
+  ></div>
+  <header class="catalog-header">
+    <div class="heading">
+      <h2>影像目录</h2>
+      <span>{{ scenes().length }} 景</span>
+    </div>
+    <div class="toolbar">
+      @if (scenes().length) {
+        <label class="select-all">
+          <input
+            type="checkbox"
+            [checked]="allSelected()"
+            [disabled]="!downloadable().length"
+            (change)="toggleAll($any($event.target).checked)"
+          />
+          <span>全选</span>
+        </label>
+        <button
+          class="control sort"
+          type="button"
+          (click)="oldestFirst.set(!oldestFirst())"
+        >
+          {{ oldestFirst() ? '最早优先' : '最新优先' }}
+        </button>
+        <button
+          class="primary"
+          type="button"
+          [disabled]="!selected().length"
+          (click)="downloadSelected()"
+        >
+          <mat-icon>download</mat-icon
+          ><span
+            >下载所选
+            @if (selected().length) {
+              （{{ selected().length }}）
+            }
+          </span>
+        </button>
+      }
+      @if (selected().length) {
+        <button
+          class="control"
+          type="button"
+          [disabled]="!canAddSelected()"
+          (click)="addToCart(selected())"
+        >
+          {{ canAddSelected() ? '所选加入购物车' : '所选已在购物车' }}
+        </button>
+      }
+      <button
+        class="icon-control"
+        type="button"
+        aria-label="收起影像目录"
+        title="收起影像目录"
+        (click)="close()"
+      >
+        <mat-icon>expand_more</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  @if (inspected(); as scene) {
+    <div class="inspection">
+      <img
+        [src]="scene.browses[0] || scene.thumbnail"
+        [alt]="scene.name + ' 预览'"
+      />
+      <div class="inspection-data">
+        <button class="control" type="button" (click)="inspected.set(null)">
+          返回目录
+        </button>
+        <h3>{{ scene.name }}</h3>
+        <dl>
+          <dt>成像日期</dt>
+          <dd>{{ scene.metadata.date.format('YYYY-MM-DD') }}</dd>
+          <dt>产品格式</dt>
+          <dd>SAR GeoTIFF</dd>
+          <dt>文件大小</dt>
+          <dd>{{ scene.bytes | readableSizeFromBytes }}</dd>
+          <dt>数据来源</dt>
+          <dd>成都理工大学</dd>
+          <dt>覆盖范围</dt>
+          <dd>
+            <button class="control" type="button" (click)="locate(scene)">
+              在地图上定位
+            </button>
+          </dd>
+        </dl>
+        <button
+          class="control"
+          type="button"
+          [disabled]="cartIds().has(scene.id)"
+          (click)="addToCart([scene])"
+        >
+          {{ cartIds().has(scene.id) ? '已在购物车' : '加入购物车' }}
+        </button>
+        @if (scene.freeDownload) {
+          <button class="primary" type="button" (click)="downloadScene(scene)">
+            下载原始 TIFF
+          </button>
+        } @else {
+          <p class="application-hint">需申请下载。</p>
+          <button
+            class="control"
+            type="button"
+            (click)="requestDownload(scene)"
+          >
+            申请下载
+          </button>
+        }
+      </div>
+    </div>
+  } @else {
+    <div
+      #catalogGrid
+      class="catalog-grid"
+      role="region"
+      aria-label="影像检索结果"
+      tabindex="0"
+    >
+      @for (scene of scenes(); track scene.id) {
+        <article
+          (click)="locateFromCard($event, scene)"
+          [class.selected]="selected().includes(scene)"
+          [class.current-scene]="currentSceneId() === scene.id"
+          [attr.aria-current]="currentSceneId() === scene.id ? 'true' : null"
+        >
+          <button
+            class="preview"
+            type="button"
+            (click)="inspected.set(scene)"
+            [attr.aria-label]="'预览 ' + scene.name"
+          >
+            <img
+              [src]="scene.thumbnail"
+              [alt]="scene.name + ' 缩略图'"
+              loading="lazy"
+            />
+            <span>SAR</span>
+            @if (currentSceneId() === scene.id) {
+              <span class="current-scene-label">当前选中</span>
+            }
+          </button>
+          <div class="card-content">
+            <h3>{{ scene.name }}</h3>
+            <p>
+              <time>{{ scene.metadata.date.format('YYYY-MM-DD') }}</time
+              ><span>GeoTIFF · {{ scene.bytes | readableSizeFromBytes }}</span>
+            </p>
+            @if (!scene.freeDownload) {
+              <p class="application-hint">需申请下载。</p>
+              <button
+                class="control"
+                type="button"
+                (click)="requestDownload(scene)"
+              >
+                申请下载
+              </button>
+            }
+            <div class="card-actions">
+              <label
+                ><input
+                  type="checkbox"
+                  [checked]="selected().includes(scene)"
+                  [disabled]="!scene.freeDownload"
+                  (change)="toggle(scene, $any($event.target).checked)"
+                  [attr.aria-label]="'选择 ' + scene.name"
+                />选择</label
+              >
+              <button class="control" type="button" (click)="locate(scene)">
+                定位
+              </button>
+              <button
+                class="control"
+                type="button"
+                (click)="inspected.set(scene)"
+              >
+                详情
+              </button>
+              <button
+                class="icon-control"
+                type="button"
+                [disabled]="cartIds().has(scene.id)"
+                [attr.title]="
+                  cartIds().has(scene.id) ? '已在购物车' : '加入购物车'
+                "
+                [attr.aria-label]="
+                  (cartIds().has(scene.id) ? '已在购物车 ' : '加入购物车 ') +
+                  scene.name
+                "
+                (click)="addToCart([scene])"
+              >
+                <mat-icon>{{
+                  cartIds().has(scene.id) ? 'check' : 'add_shopping_cart'
+                }}</mat-icon>
+              </button>
+              @if (scene.freeDownload) {
+                <button
+                  class="icon-control download"
+                  type="button"
+                  title="下载原始 TIFF"
+                  [attr.aria-label]="'下载 ' + scene.name"
+                  (click)="downloadScene(scene)"
+                >
+                  <mat-icon>download</mat-icon>
+                </button>
+              }
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">当前范围和时间没有匹配的影像。</p>
+      }
+    </div>
+  }
+</section>

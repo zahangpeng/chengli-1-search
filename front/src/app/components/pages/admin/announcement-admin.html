@@ -1,0 +1,63 @@
+<main class="admin-page announcement-page">
+  <header>
+    <div>
+      <h1>公告发布</h1>
+      <p>发布后，所有普通用户都会在消息中心看到这条公告。</p>
+    </div>
+  </header>
+  <form class="announcement-form" (ngSubmit)="publish()">
+    <label for="announcement-title">标题</label>
+    <input
+      id="announcement-title"
+      name="title"
+      [(ngModel)]="title"
+      maxlength="100"
+      required
+    />
+    <label for="announcement-content">正文</label>
+    <textarea
+      id="announcement-content"
+      name="content"
+      [(ngModel)]="content"
+      maxlength="4000"
+      rows="5"
+      required
+    ></textarea>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+    <button
+      class="publish"
+      type="submit"
+      [disabled]="busy() || !title.trim() || !content.trim()"
+    >
+      {{ busy() ? '正在发布…' : '发布给所有用户' }}
+    </button>
+  </form>
+  <div class="history-heading">
+    <h2>发布记录</h2>
+    <button type="button" [disabled]="loading()" (click)="refresh()">
+      刷新
+    </button>
+  </div>
+  <section aria-label="发布记录">
+    @if (historyError()) {
+      <p class="empty">暂时无法读取发布记录，请刷新重试。</p>
+    } @else {
+      @for (record of records(); track record.id) {
+        <article class="announcement-entry">
+          <div>
+            <h2>{{ record.title }}</h2>
+            <p>{{ record.content }}</p>
+          </div>
+          <time>{{ record.date | date: 'yyyy-MM-dd HH:mm' }}</time>
+        </article>
+      } @empty {
+        <p class="empty">{{ loading() ? '正在加载…' : '暂无已发布公告' }}</p>
+      }
+    }
+  </section>
+</main>

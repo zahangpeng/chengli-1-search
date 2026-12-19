@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>成理一号卫星数据平台</title>
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="user-scalable=no, width=device-width, initial-scale=1"
+    />
+    <meta
+      name="Description"
+      content="成理一号卫星数据平台：检索、浏览与下载成理一号卫星数据。"
+    />
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <style>
+      html {
+        height: -webkit-fill-available;
+      }
+
+      body {
+        background-color: #c9cac4;
+        height: -webkit-fill-available;
+        padding: 0;
+        margin: 0;
+        width: 100vw;
+      }
+    </style>
+    <script>
+      window.addEventListener(
+        'dragover',
+        function (e) {
+          e.preventDefault();
+        },
+        false,
+      );
+      window.addEventListener(
+        'drop',
+        function (e) {
+          e.preventDefault();
+        },
+        false,
+      );
+      window.addEventListener(
+        'dragenter',
+        function (e) {
+          e.preventDefault();
+        },
+        false,
+      );
+    </script>
+  </head>
+
+  <body class="theme-light">
+    <app-root></app-root>
+  </body>
+</html>

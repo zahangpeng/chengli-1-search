@@ -1,0 +1,16 @@
+<div class="map-readout">
+  @if (mousePos(); as point) {
+    <div class="coordinates" aria-label="鼠标经纬度">
+      <span
+        >经度 <b>{{ point.lon | number: '1.4-4' }}°</b></span
+      >
+      <span
+        >纬度 <b>{{ point.lat | number: '1.4-4' }}°</b></span
+      >
+    </div>
+  }
+  <div
+    #mapScaleComp
+    [class.reserved-scale-line]="reserveScaleLineWidth()"
+  ></div>
+</div>

@@ -1,0 +1,133 @@
+@use './asf-theme' as *;
+
+#toast-container {
+  position: fixed;
+  top: auto;
+  right: clamp(12px, 2vw, 28px);
+  bottom: 24px;
+  z-index: 9999;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+#toast-container.range-import-toasts {
+  inset: 170px 10px auto auto;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+
+  @media (max-width: 1130px) {
+    top: 100px;
+  }
+}
+
+#toast-container > .ngx-toastr {
+  --notice-accent: #276091;
+  --notice-tint: #e9f3fb;
+  --notice-mark: 'i';
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 66px;
+  margin: 0;
+  padding: 13px 38px 13px 58px;
+  overflow: hidden;
+  border: 1px solid #d7e3ea;
+  border-inline-start: 4px solid var(--notice-accent);
+  border-radius: 12px;
+  background: #fff;
+  background-image: none !important;
+  color: #13283d;
+  box-shadow: 0 8px 28px #102c4826;
+  pointer-events: auto;
+
+  &::before {
+    position: absolute;
+    inset: 14px auto auto 13px;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--notice-tint);
+    color: var(--notice-accent);
+    font-size: 17px;
+    font-weight: 700;
+    content: var(--notice-mark);
+  }
+
+  &.toast-success {
+    --notice-accent: #006d64;
+    --notice-tint: #ddf2ec;
+    --notice-mark: '\2713';
+  }
+
+  &.toast-warning {
+    --notice-accent: #8a4d0b;
+    --notice-tint: #fff0d8;
+    --notice-mark: '!';
+  }
+
+  &.toast-error {
+    --notice-accent: #9b3037;
+    --notice-tint: #fae9eb;
+    --notice-mark: '!';
+  }
+
+  .toast-title {
+    margin-bottom: 3px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .toast-message {
+    color: #40566b;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .toast-message a {
+    color: #20598a;
+    text-decoration: underline;
+  }
+
+  .toast-close-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    color: #40566b;
+    text-shadow: none;
+    opacity: 1;
+
+    &:hover,
+    &:focus-visible {
+      background: #ebf2f7;
+      color: #13283d;
+    }
+  }
+}
+
+#toast-container.range-import-toasts {
+  > .toast-success {
+    background-color: #e8f5f1;
+  }
+
+  > .toast-warning {
+    background-color: #fff5e5;
+  }
+}
+
+.mat-mdc-progress-spinner circle {
+  @include themify_non_host($themes) {
+    stroke: themed('dark-primary-text');
+  }
+}
